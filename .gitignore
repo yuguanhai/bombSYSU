@@ -1,0 +1,15 @@
+# Installed packages and local builds
+/node_modules/
+/index.html
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Local notes, captured footage and historical test artifacts
+/AGENTS.md
+/*.jpg
+/*.mp4
+/tests/*
+!/tests/*.mjs

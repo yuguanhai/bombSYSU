@@ -1,0 +1,42 @@
+import {play} from './browser.mjs'
+import assert from 'node:assert/strict'
+
+await play(async({p,tick,snap,key,aim})=>{
+  const read=()=>p.evaluate(()=>({free:demo.strategy.contract.free,tool:demo.strategy.contract.tool,shots:demo.sim.shots,hits:demo.sim.hits,broken:demo.strategy.contract.broken,calls:demo.sim.strikes.length,active:demo.sim.dynamic.size,pending:demo.sim.waves.length}))
+  await key('5')
+  assert.equal((await read()).tool,0)
+  assert.equal(await p.locator('#kit button').last().isVisible(),false)
+  assert.equal(await p.evaluate(()=>{demo.strategy.equip(4);return demo.strategy.contract.tool}),0)
+  await p.evaluate(()=>{demo.reset(6);demo.tick(3)})
+  await key('5')
+  assert.equal((await read()).tool,4)
+  await aim(-9,14,-19);await snap('strike-display')
+  await p.keyboard.press('Enter');await tick(31)
+  const marked=await read()
+  assert.ok(marked.shots===1&&marked.calls===1&&marked.hits===0)
+  await snap('strike-marked')
+  await tick(41);await snap('strike-drop')
+  await tick(8);await snap('strike-streak')
+  await tick(12);await snap('strike-blast')
+  await tick(55);await snap('strike-cloud')
+  await tick(230);await snap('strike-damage')
+  const first=await read()
+  assert.ok(first.hits===1&&first.broken>105&&!first.pending)
+  console.log('first',first)
+  await p.keyboard.down('Enter')
+  let peak=0
+  for(let i=0;i<39;i++){
+    await p.evaluate(i=>{demo.target(-8+30*Math.sin(i*.37),11+12*Math.sin(i*.65),-16,false);demo.tick(14)},i)
+    const v=await read();peak=Math.max(peak,v.active);assert.ok(v.calls<=3)
+  }
+  await p.keyboard.up('Enter')
+  await tick(1303)
+  const last=await read()
+  console.log('last',last,'peak',peak)
+  await snap('strike-sustained')
+  assert.ok(last.shots>=6&&!last.active&&!last.pending&&!last.calls&&peak<=115)
+  await key('r')
+  await key('5');await key('Enter')
+  await p.evaluate(()=>{demo.reset(1);demo.tick(135)})
+  assert.ok(!(await read()).hits&&!(await read()).shots)
+},{free:false})

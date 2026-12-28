@@ -1,0 +1,28 @@
+{
+  "name": "bombsysu",
+  "version": "1.0.0",
+  "description": "拆除现场 · 东校园 | 第一人称物理拆除沙盒",
+  "scripts": {
+    "test": "node build.mjs && node tests/startup.mjs && node tests/footprints.mjs && node tests/campus-play.mjs && node tests/campus-road.mjs && node tests/offline.mjs chrome && node tests/letters.mjs --smoke",
+    "edge": "node tests/offline.mjs msedge",
+    "regression": "node build.mjs && node tests/ride.mjs && node tests/swing.mjs && node tests/alignment-bridge.mjs && node tests/impact.mjs && node tests/volley.mjs checked 75",
+    "endurance": "node build.mjs && node tests/return.mjs && node tests/soak.mjs && node tests/live-load.mjs",
+    "build": "node build.mjs",
+    "letters": "node tests/letters.mjs",
+    "stress": "node tests/course.mjs opening && node tests/course.mjs final 1 2 3 4 5 6",
+    "site": "node build.mjs && node tests/relief.mjs && node tests/works-audit.mjs && node tests/works-ground.mjs && node tests/works-play.mjs",
+    "fracture": "node tests/fracture-support.mjs && node tests/fracture-impact.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  },
+  "private": true,
+  "author": "榆关海 (https://github.com/yuguanhai)",
+  "repository": "github:yuguanhai/bombSYSU",
+  "homepage": "https://yuguanhai.github.io/bombSYSU/"
+}
