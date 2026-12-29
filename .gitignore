@@ -2,6 +2,10 @@
 /node_modules/
 /index.html
 /toy/
+/pages/
+/stats/node_modules/
+/stats/.local/
+.vercel/
 *.log
 .env
 .env.*

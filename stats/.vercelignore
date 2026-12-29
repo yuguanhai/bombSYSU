@@ -1,0 +1,7 @@
+.local
+.env*
+node_modules
+local.mjs
+verify.mjs
+*.log
+tests

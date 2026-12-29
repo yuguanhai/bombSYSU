@@ -10,6 +10,7 @@ import {Sound} from './audio.js'
 import {contactShading} from './shading.js'
 import {touchControls} from './touch.js'
 import {titleScreen} from './title.js'
+import {visitStats} from './visits.js'
 import {Strategy} from './strategy.js'
 import {initialLevel} from './levels.js'
 
@@ -20,8 +21,11 @@ import {roomLayout} from './furnish.js'
 import {Motorpool} from './motorpool.js'
 import {Bike} from './bike.js'
 import {equipment,hammer} from './equipment.js'
-const mobile=matchMedia('(pointer:coarse)').matches||document.documentElement.hasAttribute('data-touch-preview')
+// A Toy can start in a narrow preview frame on a desktop. A mouse/trackpad
+// takes precedence on hybrid PCs, regardless of the initial window size.
+const mobile=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine), (any-hover:hover)').matches
 const testing=new URLSearchParams(location.search).has('test')
+const stats=typeof __STATS_URL__!=='undefined'&&__STATS_URL__&&!testing?visitStats(__STATS_URL__):null
 async function main(){
   const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance',preserveDrawingBuffer:testing})
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -68,8 +72,7 @@ async function main(){
     interval=tool===3?equipment[3].interval:.151
     reload=strategy.contract.free?0:Math.max(0,readyAt[tool]-sim.time)
   }
-  const nativeScale=mobile?Math.min(1.55,devicePixelRatio):Math.min(1.7,Math.max(1.16,devicePixelRatio))
-  let high=!mobile,xRes=mobile?1:nativeScale,frames=0,perf=0,headroom=0
+  let high=!mobile,limit=1,frames=0,perf=0,headroom=0
   $('qualityName').textContent=high?'高画质':'流畅'
   function quality(){
     high=!high
@@ -79,15 +82,18 @@ async function main(){
     fx.compact=mobile&&!high
     sun.shadow.map?.dispose();sun.shadow.map=null
     sun.shadow.mapSize.setScalar(mobile?(high?1536:1024):(high?3072:1536))
-    xRes=high?nativeScale:1;headroom=frames=perf=0
     resize()
     notice(high?'高画质模式':'流畅模式',1.3)
   }
   function resize(){
-    const ratio=innerWidth/innerHeight
-    const budget=mobile?(high?1150000:660000):(high?4700000:2100000)
-    renderer.setPixelRatio(Math.min(xRes,Math.sqrt(budget/(innerWidth*innerHeight))))
-    renderer.setSize(innerWidth,innerHeight,false)
+    const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),ratio=w/h
+    // Re-read DPI when the frame expands or changes monitor. Desktop high
+    // keeps the display's pixel density up to 4K even during a collapse.
+    const native=mobile?Math.min(1.55,devicePixelRatio):clamp(devicePixelRatio,1.16,2)
+    const budget=mobile?(high?1150000:660000):(high?3840*2160:2100000)
+    limit=Math.min(high?native:1,Math.sqrt(budget/(w*h)))
+    headroom=frames=perf=0
+    renderer.setDrawingBufferSize(w,h,limit)
     fov=ratio<1?Math.min(91,66/Math.sqrt(ratio)):62
     cam.aspect=weapon.camera.aspect=ratio
     weapon.camera.fov=55+Math.max(0,1-ratio)*30
@@ -162,6 +168,7 @@ async function main(){
   function reset(id=strategy.contract.id){
     releaseControls()
     sim.reset(id);fx.reset();pose();elapsed=0;strategy.reset(id)
+    stats?.start(strategy.contract)
     if(!locked()&&!mobile){activated=false;$('start').hidden=false}
     $('notice').hidden=true;tip=0
     notice(strategy.contract.city?'只拆黄色目标 · 蓝色邻楼受损要赔钱':strategy.contract.spec.task,2.5)
@@ -388,6 +395,7 @@ async function main(){
       sim.step(motion,jump,fast);jump=false;timeBank-=STEP
       count++
       strategy.step()
+      if(stats&&strategy.contract.result)stats.finish(strategy.contract)
       if(strategy.modal)break
     }
     if(count)stepMs=stepMs*.74+(performance.now()-before)*.26/count
@@ -457,20 +465,20 @@ async function main(){
     strategy.survey.mapDirty=false
     const dt=clamp((time-now)/1000,0,.09);now=time
     update(dt);render()
-    if(!testing&&dt>0){
+    if(!testing&&dt>0&&(mobile||!high)){
       // Reduce fill cost only after sustained frame pressure. Leave UI and
       // physics untouched, then recover resolution slowly when the load eases.
       frames++;perf+=Math.min(dt,.08)
       if(frames>=30){
-        const avg=perf/frames,limit=high?nativeScale:1
+        const avg=perf/frames
         const current=renderer.getPixelRatio()
         frames=perf=0
         headroom=avg<(mobile?.024:.0187)?headroom+1:0
-        const floor=mobile?(high?.87:.70):(high?.84:.72)
+        const floor=mobile?(high?.87:.70):.72
         if(avg>(mobile?.036:.028)&&current>floor+.01&&innerWidth*innerHeight*current*current>(mobile?180000:670000)){
-          xRes=Math.max(floor,current*.84);resize()
-        }else if(headroom>=5&&xRes<limit&&!fx.busy){
-          headroom=0;xRes=Math.min(limit,xRes*1.09);resize()
+          renderer.setDrawingBufferSize(innerWidth,innerHeight,Math.max(floor,current*.84))
+        }else if(headroom>=5&&current<limit&&!fx.busy){
+          headroom=0;renderer.setDrawingBufferSize(innerWidth,innerHeight,Math.min(limit,current*1.09))
         }
       }
     }
@@ -502,6 +510,7 @@ async function main(){
   const menuInput=titleScreen(strategy,(id,map)=>{
     if(id!==null)reset(id)
     else view(0)
+    if(!map)stats?.start(strategy.contract)
     now=performance.now()
     canvas.focus({preventScroll:true})
     activate()
@@ -513,9 +522,11 @@ async function main(){
       }catch{noLock()}
     }
   })
+  stats?.ready(strategy)
   $('load').hidden=true
   now=performance.now();requestAnimationFrame(frame)
 }
 main().catch(err=>{
+  stats?.failed()
   console.error(err);$('loading').textContent='启动失败，请在支持 WebGL 2 的浏览器中打开。'+err.message
 })

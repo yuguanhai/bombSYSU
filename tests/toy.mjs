@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--enable-unsafe-swiftshader']})
 try{
  const web=process.argv.includes('--web')
- const p=await b.newPage({hasTouch:!web,isMobile:!web,viewport:web?{width:375,height:732}:{width:390,height:844},deviceScaleFactor:2})
+ // Desktop Toy can be initialized in a phone-sized frame before expanding.
+ const p=await b.newPage({hasTouch:!web,isMobile:!web,viewport:web?{width:375,height:732}:{width:390,height:844},deviceScaleFactor:web?1.25:2})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(48000)
@@ -25,25 +26,57 @@ try{
  const snap=async name=>p.screenshot({path:'tests/toy-'+(web?'web-':'')+name+'.jpg',scale:'css',quality:90})
  await p.waitForSelector('#menuFree')
  assert.equal(await p.locator('a[href]').count(),0)
+ assert.equal(await p.locator('body.touch').count(),web?0:1)
+ const checkPC=async()=>{
+   await p.waitForFunction(()=>{
+     const game=document.getElementById('game')
+     return game.width===Math.floor(innerWidth*devicePixelRatio)&&game.height===Math.floor(innerHeight*devicePixelRatio)
+   })
+   assert.equal(await p.locator('#qualityName').textContent(),'高画质')
+   assert(await p.locator('#game').evaluate(canvas=>canvas.getContext('webgl2').getContextAttributes().antialias))
+   assert.equal(await p.locator('#stick:visible,#focusAim:visible,#leap:visible,#trigger:visible,#pauseKey:visible').count(),0)
+   assert(await p.locator('#kit kbd').first().isVisible())
+ }
  await snap('cover')
- await tap('menuFree');await snap('campus');await tap('campusEast');await p.waitForSelector('#trigger')
+ await tap('menuFree');await snap('campus');await tap('campusEast');await p.waitForSelector('#ui')
+ if(web){
+   await p.setViewportSize({width:1809,height:934})
+   await checkPC()
+   await p.keyboard.press('g')
+   assert.equal(await p.locator('#qualityName').textContent(),'流畅')
+   assert(await p.locator('#trigger').isHidden())
+   await p.keyboard.press('g')
+   await checkPC()
+ }else{
+   await p.waitForSelector('#trigger')
+   assert((await p.locator('#pauseKey').boundingBox()).y>=93)
+ }
  await snap('hud')
- assert((await p.locator('#pauseKey').boundingBox()).y>=93)
- await tap('pauseKey');await tap('homeKey');await tap('menuJobs');await tap('campusEast')
+ const home=async()=>{
+   if(web)await p.keyboard.press('Home')
+   else{await tap('pauseKey');await tap('homeKey')}
+ }
+ await home();await tap('menuJobs');await tap('campusEast')
  await hit(p.locator('.job').first())
  if(!web){
    await p.setViewportSize({width:844,height:390})
    await p.evaluate(()=>window.fit({safeArea:{top:49,bottom:35,left:40,right:40}}))
  }else{
-   const dock=await p.locator('#kit').boundingBox()
-   assert(dock.y+dock.height<=732-85)
+   await p.setViewportSize({width:1536,height:864})
+   await checkPC()
  }
  await p.waitForTimeout(450)
  await snap('mission')
- assert((await p.locator('#pauseKey').boundingBox()).y>=(web?93:49))
- await tap('trigger');await p.waitForFunction(()=>parseFloat(document.getElementById('percent').textContent)>0)
- await tap('pauseKey');await tap('homeKey')
+ if(web){
+   await p.mouse.click(768,432)
+ }else{
+   assert((await p.locator('#pauseKey').boundingBox()).y>=49)
+   await tap('trigger')
+ }
+ await p.waitForFunction(()=>parseFloat(document.getElementById('percent').textContent)>0)
+ if(web)await checkPC()
+ await home()
  await p.waitForSelector('#returnGame')
  assert.deepEqual(errors,[])
- console.log('Toy presentation, simulated safe areas, gameplay and mission passed')
+ console.log(web?'Toy desktop preview, full-size buffer, keyboard, mouse and mission passed':'Toy touch, simulated safe areas, gameplay and mission passed')
 }finally{await b.close()}

@@ -8,7 +8,7 @@ body.touch{
 }
 .touch #ui #credit{bottom:max(1px,calc(var(--bottom) - 14px))}
 .touch #pocket{margin-block:var(--top) var(--bottom);top:0;bottom:auto;max-height:calc(100% - var(--top) - var(--bottom))}
-/* The desktop publisher overlays phone UI but has no App safeArea API. */
+/* Touch browsers outside the App may have no safeArea API. */
 @media(orientation:portrait){
   body.touch{
     --top:max(10px,env(safe-area-inset-top),var(--toy-top,98px));
@@ -20,8 +20,6 @@ body.touch{
 </style>
 <script defer src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
 <script>
-if(matchMedia('(max-width:540px) and (orientation:portrait)').matches)
-  document.documentElement.setAttribute('data-touch-preview','')
 document.addEventListener('DOMContentLoaded',async()=>{
   const sdk=window.toy
   if(!sdk)return
