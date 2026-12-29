@@ -129,7 +129,7 @@ export class Motorpool{
     s.pilot=this;s.vehicle='heli';s.vel.set(0,0,0)
     this.yaw=yaw;this.chase=true
     this.auto=p.y+14
-    this.notice(s.level.free?'自动起飞 · 左键发射火箭弹 · 5 切换对地导弹':'自动起飞 · 机载火箭弹按发计费 · 注意保护邻楼',3)
+    this.notice(this.touch?'自动起飞 · 长按升降键控制高度':s.level.free?'自动起飞 · 左键发射火箭弹 · 4 切换对地导弹':'自动起飞 · 机载火箭弹按发计费 · 注意保护邻楼',3)
     return true
   }
   initialPitch(s){
@@ -145,7 +145,7 @@ export class Motorpool{
     if(onWater(s.player.translation())){this.auto=0;this.land=false;this.notice('请飞回陆地降落');return false}
     if(!s.grounded){
       this.land=!this.land;this.auto=0
-      this.notice(this.land?'自动降落中 · X 取消':'已取消降落')
+      this.notice(this.land?(this.touch?'自动降落中 · 可在载具中取消':'自动降落中 · X 取消'):'已取消降落')
       return false
     }
     this.reset(s);s.vel.set(0,0,0);this.notice('已返回步行')

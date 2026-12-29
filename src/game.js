@@ -8,6 +8,7 @@ import {Effects} from './fx.js'
 import {launcher} from './weapon.js'
 import {Sound} from './audio.js'
 import {contactShading} from './shading.js'
+import {touchControls} from './touch.js'
 import {titleScreen} from './title.js'
 import {Strategy} from './strategy.js'
 import {initialLevel} from './levels.js'
@@ -22,7 +23,7 @@ import {equipment,hammer} from './equipment.js'
 const mobile=matchMedia('(pointer:coarse)').matches
 const testing=new URLSearchParams(location.search).has('test')
 async function main(){
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:testing})
+  const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance',preserveDrawingBuffer:testing})
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.autoClear=false
   const [mats]=await Promise.all([materials(),R.init()])
@@ -31,6 +32,7 @@ async function main(){
   const sun=lighting(scene,mats)
   if(mobile)sun.shadow.mapSize.set(1024,1024)
   const sound=new Sound(),fx=new Effects(scene,sound)
+  fx.compact=mobile
   // One pooled, shadowless fill represents the nearest live fluorescent
   // fixtures. Keep the light count constant as rooms stream in and out.
   const workLight=new T.PointLight(0xfff4dc,0,7.6,1.73)
@@ -46,39 +48,45 @@ async function main(){
   let pitch,yaw,reload,kick,swayX,swayY,run,walk,bob,elapsed=0,timeBank=0,now=performance.now(),stepMs=0
   const bike=new Bike(scene,weapon,sound,mats)
   const motor=new Motorpool(scene,weapon,mats,sound,notice)
+  motor.touch=mobile
   let interval=1.46,smash=0,freeze=0,activeTool=0,vertical=false,overhand=false
-  // Keep each airborne weapon's ready time independent when cycling 1 / 5.
-  const readyAt=[0,0,0,0,0]
+  // Keep each airborne weapon's ready time independent when cycling 1 / 4.
+  const readyAt=[0,0,0,0]
   let lastFireStep=-1
-  let fireHeld=false,stick=null,dx=0,dy=0,tip=0,jump=false,footstep=0,skipClick=false,fallback=false
+  let touch,altitudeControl=0,fireHeld=false,dx=0,dy=0,tip=0,jump=false,footstep=0,skipClick=false,fallback=false
+  function releaseControls(){
+    touch?.clear();altitudeControl=0
+    keys={};dx=dy=0;fireHeld=aim=jump=overhand=false;drag=null
+  }
   const strategy=new Strategy(sim,notice,reset,()=>{
-    keys={};dx=dy=0;fireHeld=aim=jump=overhand=false;drag=stick=null
-    $('thumb').style.transform=''
+    releaseControls()
     if(document.pointerLockElement)document.exitPointerLock()
   })
   strategy.switchFlightTool=tool=>{
     activeTool=tool
     fireHeld=overhand=false
-    interval=tool===4?equipment[4].interval:.151
+    interval=tool===3?equipment[3].interval:.151
     reload=strategy.contract.free?0:Math.max(0,readyAt[tool]-sim.time)
   }
-  const nativeScale=mobile?1:Math.min(1.7,Math.max(1.16,devicePixelRatio))
-  let high=!mobile,xRes=nativeScale,frames=0,perf=0,headroom=0
-  $('quality').textContent=high?'高画质':'流畅'
+  const nativeScale=mobile?Math.min(1.55,devicePixelRatio):Math.min(1.7,Math.max(1.16,devicePixelRatio))
+  let high=!mobile,xRes=mobile?1:nativeScale,frames=0,perf=0,headroom=0
+  $('qualityName').textContent=high?'高画质':'流畅'
   function quality(){
     high=!high
-    $('quality').textContent=high?'高画质':'流畅'
+    $('qualityName').textContent=high?'高画质':'流畅'
     if(!high){shading?.dispose();shading=null}
-    else shading=contactShading(renderer,cam)
+    else shading=contactShading(renderer,cam,mobile?0:4)
+    fx.compact=mobile&&!high
     sun.shadow.map?.dispose();sun.shadow.map=null
-    sun.shadow.mapSize.setScalar(high?3072:1536)
+    sun.shadow.mapSize.setScalar(mobile?(high?1536:1024):(high?3072:1536))
     xRes=high?nativeScale:1;headroom=frames=perf=0
     resize()
     notice(high?'高画质模式':'流畅模式',1.3)
   }
   function resize(){
     const ratio=innerWidth/innerHeight
-    renderer.setPixelRatio(Math.min(xRes,Math.sqrt((high?4700000:2100000)/(innerWidth*innerHeight))))
+    const budget=mobile?(high?1150000:660000):(high?4700000:2100000)
+    renderer.setPixelRatio(Math.min(xRes,Math.sqrt(budget/(innerWidth*innerHeight))))
     renderer.setSize(innerWidth,innerHeight,false)
     fov=ratio<1?Math.min(91,66/Math.sqrt(ratio)):62
     cam.aspect=weapon.camera.aspect=ratio
@@ -97,12 +105,13 @@ async function main(){
   }
   strategy.travel=([name,x,z,a,h,b,building,model])=>{
     if(!strategy.contract.free)return
+    touch?.clear()
     stream(sim,x,z)
     let landing=0
     const indoor=typeof model==='string'
     if(model==='arena'){
       const lot=sim.plots[11];landing=lot.ground+lot.H
-      if(!lot.pieces.some(o=>o.bay!=null&&!o.floor&&o.state==='fixed'&&Math.abs(x-o.p.x)<o.s.x*.5&&Math.abs(z-o.p.z)<o.s.z*.5)){notice('这里已经损毁 · 按 R 重建');return}
+      if(!lot.pieces.some(o=>o.bay!=null&&!o.floor&&o.state==='fixed'&&Math.abs(x-o.p.x)<o.s.x*.5&&Math.abs(z-o.p.z)<o.s.z*.5)){notice(mobile?'这里已经损毁，可在菜单中重建':'这里已经损毁 · 按 R 重建');return}
     }else if(indoor){
       const lot=sim.plots[building]
       const floor=model==='dormLoft'?1:0
@@ -133,7 +142,7 @@ async function main(){
         h=landing+Math.min(1.56,item.h*.32+.86)
         found=true;break
       }
-      if(!found){stream(sim,sim.player.translation().x,sim.player.translation().z);notice('这里已经损毁 · 按 R 重建');return}
+      if(!found){stream(sim,sim.player.translation().x,sim.player.translation().z);notice(mobile?'这里已经损毁，可在菜单中重建':'这里已经损毁 · 按 R 重建');return}
     }
     const p=V(x,indoor?landing+.92:grounds.spawnY?.(x,z)??.9,z)
     sim.lastZone.copy(p)
@@ -144,13 +153,14 @@ async function main(){
     bike.park(sim,yaw);sim.parked=bike.parked.position;smash=reload=freeze=0
     fx.knock=null;zoom=kick=0;jump=fireHeld=aim=false
     if(indoor){motor.wasMounted=false;bike.parked.visible=false}
-    notice('已到达'+name+(indoor?' · B 返回地图':' · X 骑行'),1.8)
+    notice('已到达'+name+(mobile?'':indoor?' · B 返回地图':' · X 骑行'),1.8)
     view(0)
   }
   function notice(txt,duration=1.68){
     $('notice').textContent=txt;$('notice').hidden=false;tip=duration
   }
   function reset(id=strategy.contract.id){
+    releaseControls()
     sim.reset(id);fx.reset();pose();elapsed=0;strategy.reset(id)
     if(!locked()&&!mobile){activated=false;$('start').hidden=false}
     $('notice').hidden=true;tip=0
@@ -163,7 +173,7 @@ async function main(){
   }
   function mute(){
     const muted=sound.toggle()
-    $('volume').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
+    $('soundLabel').textContent=muted?'开音效':'静音'
     $('sound').setAttribute('aria-pressed',String(muted))
     notice(muted?'声音已关闭':'声音已开启',1.14)
   }
@@ -189,14 +199,14 @@ async function main(){
     if(strategy.modal||smash)return
     if(sim.vehicle){motor.leave(sim);jump=aim=fireHeld=overhand=false;return}
     const was=sim.riding
-    bike.toggle(sim,yaw,notice)
+    bike.toggle(sim,yaw,notice,mobile)
     if(was===sim.riding)return
     jump=aim=fireHeld=overhand=false;activate()
   }
-  function callBike(){if(!sim.riding&&!sim.vehicle){bike.park(sim,yaw);notice('电动车已送达 · X 骑行')}}
+  function callBike(){if(!sim.riding&&!sim.vehicle){bike.park(sim,yaw);notice(mobile?'电动车已送达 · 在载具中点骑车':'电动车已送达 · X 骑行')}}
   $('ride').onclick=e=>{e.currentTarget.blur();ride()}
   $('callBike').onclick=e=>{e.currentTarget.blur();callBike()}
-  canvas.addEventListener('wheel',e=>{if(!strategy.modal&&hammer(strategy.contract.tool)){e.preventDefault();strategy.power(-Math.sign(e.deltaY))}},{passive:false})
+  canvas.addEventListener('wheel',e=>{if(!strategy.modal&&!strategy.survey.large&&hammer(strategy.contract.tool)){e.preventDefault();strategy.power(-Math.sign(e.deltaY))}},{passive:false})
   const commands={Digit6:drive,Digit7:drive,KeyV:cameraMode,KeyX:ride,KeyH:callBike,KeyR:reset,KeyT:tempo,KeyM:mute,KeyF:fullscreen,KeyG:quality}
   for(let [id,cmd] of Object.entries({heli:drive,camera:cameraMode,reset,slow:tempo,sound:mute,full:fullscreen,quality})){
     $(id).onclick=e=>{e.currentTarget.blur();cmd()}
@@ -211,35 +221,35 @@ async function main(){
     if(c.feedback)notice(c.feedback,1.14)
     if(hammer(c.tool)){
       if(!c.feedback&&fx.knock){fx.knock.vertical=vertical;freeze=fx.knock.stop}
-    }else if(!c.feedback)kick=c.tool===4?.16:sim.vehicle?.23:c.tool?.53:c.free?.38:1
+    }else if(!c.feedback)kick=c.tool===3?.16:sim.vehicle?.23:c.tool?.53:c.free?.38:1
   }
   let repeatAfter=0
   function pressTrigger(over=false,locking=false){
     overhand=over
     fireHeld=!locking||strategy.contract.free
-    repeatAfter=performance.now()+(strategy.contract.tool===4?285:locking?140:0)
+    repeatAfter=performance.now()+(strategy.contract.tool===3?285:locking?140:0)
     if(!locking)fire(false,over)
   }
   function fire(repeating=false,down=false){
     const c=strategy.contract
     if(strategy.modal||strategy.survey.large||!c.canShoot||smash)return
     // One held input sample per physics tick, even if a frame contains multiple
-    // ticks. A separate click can still fire immediately. Both hammers need
-    // their return stroke so that the next swing starts at the grip.
+    // ticks. A separate click can still fire immediately. The hammer needs
+    // its return stroke so that the next swing starts at the grip.
     if(reload>0&&activeTool===c.tool&&(!c.free||hammer(c.tool)))return
-    if(repeating&&(sim.round===lastFireStep||c.tool===4&&sim.strikes.length>=3))return
-    if(repeating&&c.tool===4&&repeatAfter)repeatAfter=performance.now()+160
+    if(repeating&&(sim.round===lastFireStep||c.tool===3&&sim.strikes.length>=3))return
+    if(repeating&&c.tool===3&&repeatAfter)repeatAfter=performance.now()+160
     lastFireStep=sim.round
     activate()
     activeTool=c.tool
-    interval=sim.vehicle?(c.tool===4?equipment[4].interval:.151):c.free?[.116,.41,.12,.61,.84][c.tool]:equipment[c.tool].interval
+    interval=sim.vehicle?(c.tool===3?equipment[3].interval:.151):c.free?[.116,.61,.12,.84][c.tool]:equipment[c.tool].interval
     // For continuous fire this only drives weapon animation.
     if(!c.free||!repeating||reload<=0)reload=interval
     if(sim.vehicle&&!c.free)readyAt[c.tool]=sim.time+interval
     if(hammer(c.tool)){
       fx.knock=null;freeze=0;vertical=down
       smash=interval*.39
-      sound.play(c.tool===3?790:1180,110,.45,smash+.035)
+      sound.play(790,110,.45,smash+.035)
     }else strike()
   }
   function activate(){
@@ -258,12 +268,14 @@ async function main(){
   document.addEventListener('pointerlockerror',noLock)
   document.addEventListener('pointerlockchange',()=>{
     drag=null
-    if(!locked()){keys={};overhand=fireHeld=aim=false;if(!strategy.modal)notice('鼠标已释放 · 点击画面继续',2.55)}
+    if(!locked()){keys={};overhand=fireHeld=aim=false;if(!strategy.modal&&!strategy.survey.large)notice('鼠标已释放 · 点击画面继续',2.55)}
     else{fallback=false;$('notice').hidden=true}
   })
   window.addEventListener('resize',resize)
+  if(mobile)window.matchMedia('(orientation:portrait)').addEventListener('change',releaseControls)
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey||menuInput(e))return
+    if((e.ctrlKey&&e.code!=='ControlLeft')||e.altKey||e.metaKey||menuInput(e))return
+    if(e.repeat&&strategy.survey.large){e.preventDefault();return}
     if(['Tab','Space','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code))e.preventDefault()
     if((!e.repeat&&strategy.key(e.code))||(strategy.modal&&e.code!=='KeyR'))return
     keys[e.code]=true
@@ -274,14 +286,15 @@ async function main(){
     }
   })
   window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Enter')fireHeld=false})
-  window.addEventListener('blur',()=>{keys={};fireHeld=aim=jump=false;dx=dy=0;drag=null;stick=null;$('thumb').style.transform=''})
+  window.addEventListener('blur',releaseControls)
   document.addEventListener('visibilitychange',()=>{
     now=performance.now()
     if(sound.ctx)(document.hidden?sound.ctx.suspend():sound.ctx.resume()).catch(()=>{})
+    if(mobile&&document.hidden&&!strategy.modal&&!strategy.survey.large)$('pauseKey').click()
   })
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
   canvas.addEventListener('pointerdown',e=>{
-    if(strategy.modal)return
+    if(strategy.modal||strategy.survey.large||mobile&&e.pointerType!=='mouse')return
     skipClick=e.button===0&&!locked()&&!fallback&&!mobile
     canvas.focus();activate()
     if(!locked()){
@@ -294,7 +307,7 @@ async function main(){
   })
   // Pointer events only report the first button of a chord. Aiming and firing may overlap.
   canvas.addEventListener('mousedown',e=>{
-    if(e.sourceCapabilities?.firesTouchEvents||strategy.modal)return
+    if(e.sourceCapabilities?.firesTouchEvents||strategy.modal||strategy.survey.large||mobile&&!locked())return
 
     if(e.button===0){pressTrigger(false,skipClick);skipClick=false}
     if(e.button===2){
@@ -303,6 +316,7 @@ async function main(){
     }
   })
   document.addEventListener('mouseup',e=>{
+    if(mobile&&!locked())return
     if(e.button===0)fireHeld=false
     if(e.button===2){aim=false;if(overhand)fireHeld=overhand=false}
   })
@@ -315,28 +329,28 @@ async function main(){
   })
   function release(e){
     if(e.pointerId===drag?.id)drag=null
-    if(e.type==='pointercancel'||e.button===0&&e.pointerType!=='touch'||e.target===$('trigger')||e.target===$('downstrike'))fireHeld=overhand=false
+    if(e.pointerType==='touch')return
+    if(e.type==='pointercancel'||e.button===0)fireHeld=overhand=false
     if(e.button===2){aim=false;if(overhand)fireHeld=overhand=false}
-    if(e.pointerId===stick){
-      stick=null;dx=dy=0;$('thumb').style.transform=''
-    }
   }
   for(let event of ['pointerup','pointercancel'])document.addEventListener(event,release)
   if(mobile){
-    document.body.classList.add('touch');$('prompt').textContent='左手移动 · 右手滑动瞄准'
-    for(const id of ['trigger','downstrike'])$(id).onpointerdown=e=>{$(id).setPointerCapture(e.pointerId);activate();pressTrigger(id==='downstrike')}
-    const joystick=e=>{
-      if(e.pointerId!==stick)return
-      const a=$('stick').getBoundingClientRect()
-      dx=e.clientX-a.left-a.width/2;dy=e.clientY-a.top-a.height/2
-      const f=Math.max(38,Math.hypot(dx,dy));dx/=f;dy/=f
-      $('thumb').style.transform='translate('+dx*38+'px,'+dy*38+'px)'
-    }
-    $('stick').onpointerdown=e=>{activate();stick=e.pointerId;$('stick').setPointerCapture(stick);joystick(e)}
-    $('stick').onpointermove=joystick
-  }
-  let altitudeControl=0
-  for(const [id,sign] of [['rise',1],['descend',-1]]){
+    touch=touchControls(strategy,{
+      activate,look,
+      move(x,y){dx=x;dy=y},
+      fire(vertical){
+        pressTrigger(vertical)
+        // Separate a tap from a sustained press even on a slow display.
+        repeatAfter=performance.now()+(strategy.contract.tool===3?300:175)
+      },
+      stop(){fireHeld=overhand=false},
+      lift(value){altitudeControl=value},
+      jump(){jump=true},
+      aim(){aim=!aim},
+      cancelAim(){aim=false}
+    })
+    strategy.cancelTrigger=()=>{touch.releaseTrigger();aim=false}
+  }else for(const [id,sign] of [['rise',1],['descend',-1]]){
     $(id).onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);altitudeControl=sign}
     $(id).onlostpointercapture=()=>{altitudeControl=0}
   }
@@ -361,7 +375,7 @@ async function main(){
     // Arrest only the steel head. Chips, arms and camera respond on contact.
     freeze=Math.max(0,freeze-delta)
     if(smash>0&&(smash-=delta)<=1e-6){smash=0;strike()}
-    const fast=!sim.vehicle&&(keys.ShiftLeft||keys.ShiftRight)&&!aim
+    const fast=!sim.vehicle&&(keys.ShiftLeft||keys.ShiftRight||mobile&&Math.hypot(dx,dy)>.93)&&!aim
     if(motion.lengthSq()||jump||aim)activate()
     if(reload>0){
       if(!strategy.contract.free&&!strategy.contract.tool&&reload>.28&&reload-delta<=.28)sound.click()
@@ -425,6 +439,8 @@ async function main(){
     $('aim').style.width=$('aim').style.height=(37-zoom*9+kick*17+amp*28*Math.exp(-age*19))+'px'
     $('hit').style.opacity=clamp(fx.mark*7)
     $('flash').style.opacity=fx.flash
+    if(mobile&&$('focusAim').getAttribute('aria-pressed')!==String(aim))$('focusAim').setAttribute('aria-pressed',String(aim))
+    sound.listen(cam.position,yaw)
     strategy.draw(cam,sim.vehicle?cam.getWorldDirection(V()):gaze())
   }
   function render(showWeapon=true){
@@ -435,19 +451,24 @@ async function main(){
   function frame(time){
     requestAnimationFrame(frame)
     if(document.hidden||strategy.modal||testing&&window.demo?.paused){now=time;return}
+    if(mobile&&strategy.survey.large&&!strategy.survey.mapDirty){now=time;return}
+    // Cap work on high refresh screens without slowing the fixed physics clock.
+    if(mobile&&time-now<11)return
+    strategy.survey.mapDirty=false
     const dt=clamp((time-now)/1000,0,.09);now=time
     update(dt);render()
     if(!testing&&dt>0){
       // Reduce fill cost only after sustained frame pressure. Leave UI and
       // physics untouched, then recover resolution slowly when the load eases.
-      frames++;perf+=Math.min(dt,.06)
+      frames++;perf+=Math.min(dt,.08)
       if(frames>=30){
         const avg=perf/frames,limit=high?nativeScale:1
         const current=renderer.getPixelRatio()
         frames=perf=0
-        headroom=avg<.0187?headroom+1:0
-        if(avg>.028&&current>(high?.86:.73)&&innerWidth*innerHeight*current*current>670000){
-          xRes=Math.max(high?.84:.72,current*.84);resize()
+        headroom=avg<(mobile?.024:.0187)?headroom+1:0
+        const floor=mobile?(high?.87:.70):(high?.84:.72)
+        if(avg>(mobile?.036:.028)&&current>floor+.01&&innerWidth*innerHeight*current*current>(mobile?180000:670000)){
+          xRes=Math.max(floor,current*.84);resize()
         }else if(headroom>=5&&xRes<limit&&!fx.busy){
           headroom=0;xRes=Math.min(limit,xRes*1.09);resize()
         }
@@ -478,12 +499,13 @@ async function main(){
     target(x,y,z,redraw=true){let v=V(x,y,z).sub(cam.position);yaw=Math.atan2(-v.x,-v.z);pitch=Math.atan2(v.y,Math.hypot(v.x,v.z));view(0);if(redraw)render()},
     get state(){return {broken:sim.percent,hits:sim.hits,live:sim.dynamic.size,parts:sim.structure.length,time:sim.time,reload,pos:sim.player.translation()}}
   }
-  const menuInput=titleScreen(strategy,id=>{
+  const menuInput=titleScreen(strategy,(id,map)=>{
     if(id!==null)reset(id)
     else view(0)
     now=performance.now()
     canvas.focus({preventScroll:true})
     activate()
+    if(map){strategy.map(true);view(0);return}
     if(!mobile&&!locked()){
       try{
         if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(noLock)

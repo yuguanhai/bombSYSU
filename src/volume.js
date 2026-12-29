@@ -107,14 +107,15 @@ export function volume(scene){
   sphere.visible=false
   return {
     blast(p,n,k=1){age=0;scale=k;start.copy(p);nor.copy(n);uniforms.seed.value=Math.random()*12},
-    tick(dt,eye,busy){
+    tick(dt,eye,busy,compact=false){
       age+=dt;sphere.visible=age<1.49
       if(!sphere.visible)return
       const size=(.57+3.35*(1-Math.exp(-age*9.7))+age*1.08)*scale
       sphere.scale.setScalar(size);sphere.position.copy(start).addScaledVector(nor,.49+size*.26)
       sphere.position.y+=Math.max(0,age-.08)*1.72
       const ratio=size/Math.max(.1,eye.distanceTo(sphere.position))
-      uniforms.samples.value=ratio>.35?16:busy?22:ratio>.16?32:44
+      const samples=ratio>.35?16:busy?22:ratio>.16?32:44
+      uniforms.samples.value=compact?Math.ceil(samples*.64):samples
       uniforms.radius.value=size;uniforms.seconds.value=age
     },
     reset(){age=5;sphere.visible=false}

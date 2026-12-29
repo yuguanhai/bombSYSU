@@ -18,7 +18,7 @@ await play(async({p,tick,photo,key,aim})=>{
   })
   const fire=async(x,y,z)=>{await aim(x,y,z);await key('Enter')}
   await go('5')
-  await key('5')
+  await key('4')
   await fire(-9,13,-19)
   await tick(1260)
   const a=await ready(),first=await ruins()
@@ -32,7 +32,7 @@ await play(async({p,tick,photo,key,aim})=>{
   await photo('ruin-ground',-2,9.5,-51,-6,8,-21)
   await go('9')
   assert.equal((await ruins()).show,0)
-  await key('5')
+  await key('4')
   await fire(-20,10,806)
   await tick(480)
   await go('8')

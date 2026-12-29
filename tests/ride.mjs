@@ -77,7 +77,7 @@ try{
   assert.equal((await read()).shots,1)
   await tick(67)
   await shot('driving')
-  await p.keyboard.press('4');await tick(3);await shot('hammer')
+  await p.keyboard.press('2');await tick(3);await shot('hammer')
   await p.keyboard.press('x');await tick(2)
   assert.ok(!(await read()).riding)
   assert.deepEqual(errors,[])

@@ -2,7 +2,7 @@ import {play} from './browser.mjs'
 import assert from 'node:assert/strict'
 
 await play(async({p,tick,snap,photo,key,aim})=>{
-  for(const tool of ['2','4']){
+  for(const side of ['horizontal','vertical']){
   await p.evaluate(()=>{demo.reset(6);demo.tick(4)})
   await key('b');await key('u')
   const site=await p.evaluate(()=>{
@@ -23,8 +23,8 @@ await play(async({p,tick,snap,photo,key,aim})=>{
     return [b.name,all.length,hit.p,hit.s]
   })
   console.log('pier',site)
-  const prefix=tool==='2'?'pier':'maul'
-  await key(tool);await snap(prefix+'-before');await key('Enter');await tick(70);await snap(prefix+'-after')
+  const prefix=side
+  await key('2');await snap(prefix+'-before');await key(side==='vertical'?'Shift+Enter':'Enter');await tick(70);await snap(prefix+'-after')
   const state=await p.evaluate(()=>[post.state,post.parts.length,post.body?.isValid()||false,demo.strategy.contract.feedback])
   console.log('strike',state);assert.deepEqual(state.slice(0,3),['gone',0,false])
   }

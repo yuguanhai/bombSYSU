@@ -8,7 +8,7 @@ await play(async({p,tick,snap,key,aim})=>{
       await key('7');await tick(139)
       await p.keyboard.down('Space');await tick(66);await p.keyboard.up('Space')
     }
-    await key('5')
+    await key('4')
     await aim(-8,15,-18)
     await p.evaluate(()=>demo.fire())
     const label=air?'air':'foot'

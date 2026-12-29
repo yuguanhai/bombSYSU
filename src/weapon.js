@@ -321,13 +321,13 @@ export function launcher(mats){
   const hammer=new T.Group(),hook=new T.Group(),rack=[root,hammer,hook]
   scene.add(hammer,hook)
   hammer.name='hammer'
-  const faces=[.139,.197]
-  // Forged club hammer and two-handed sledge. Each face is perpendicular to
+  const faceDepth=.197
+  // Two-handed sledge. Each face is perpendicular to
   // local X, with the negative X cap used as the actual point of contact.
-  function buildHammer(heavy){
-    const p=new T.Group(),length=heavy?.656:.414,r=heavy?.076:.054
-    const tip=faces[+heavy],accent=heavy?yellow:red
-    p.name=heavy?'sledge':'club'
+  function buildHammer(){
+    const p=new T.Group(),length=.656,r=.076
+    const tip=faceDepth,accent=yellow
+    p.name='sledge'
     hammer.add(p)
     box(p,wood,0,-length/2,0,.046,length,.055,.017)
     box(p,blue,0,0,0,tip*1.56,r*1.65,r*1.7,.019)
@@ -351,16 +351,15 @@ export function launcher(mats){
       for(let j=-1;j<=1;j++)box(p,blue,j*.018,0,sign*(r*.93+.001),.01,r*.57,.003,.001,Q(0,0,-.458))
     }
     box(p,gun,0,-r-.017,0,.064,.052,.069,.012)
-    for(let i=0;i<(heavy?6:3);i++)box(p,i===0||i===2?accent:rubber,0,-r-.052-i*.012,0,.054,.012,.062,.005)
-    const grip=heavy?.322:.221
+    for(let i=0;i<6;i++)box(p,i===0||i===2?accent:rubber,0,-r-.052-i*.012,0,.054,.012,.062,.005)
+    const grip=.322
     box(p,rubber,0,-length+grip/2,0,.053,grip,.063,.017)
-    for(let j=0;j<(heavy?17:11);j++)box(p,j===0?accent:pad,0,-length+.025+j*.017,0,.057,.008,.066,.004,Q(.09,0,-.077))
+    for(let j=0;j<17;j++)box(p,j===0?accent:pad,0,-length+.025+j*.017,0,.057,.008,.066,.004,Q(.09,0,-.077))
     box(p,gun,0,-length,0,.068,.024,.076,.009)
     box(p,accent,0,-length-.012,0,.062,.011,.069,.005)
     batch(p)
-    return p
   }
-  const club=buildHammer(false),sledge=buildHammer(true)
+  buildHammer()
 
   // Fingers remain wrapped around the moving shaft. Separate forearms connect
   // the wrist joints to elbows outside the frame instead of rotating in lockstep.
@@ -476,14 +475,14 @@ export function launcher(mats){
   exposure.frustumCulled=false;exposure.visible=false;scene.add(exposure)
   const previous=new T.Object3D(),sample=new T.Object3D()
   let prevTime=-1
-  function blur(heavy,t,size){
+  function blur(t,size){
     const delta=t-prevTime
     if(delta>0&&delta<.19&&(t>.235&&t<.39||t>.437&&t<.687)){
-      const window=Math.min(1,(heavy?.033:.05)/delta)
+      const window=Math.min(1,.033/delta)
       const velocity=previous.position.distanceTo(hammer.position)*window
       if(velocity>.033){
-        const r=size*(heavy?.075:.054)
-        sample.scale.set(faces[+heavy]*size,r,r)
+        const r=size*.075
+        sample.scale.set(faceDepth*size,r,r)
         exposure.visible=true
         exposure.material.opacity=.047*smooth(velocity,.033,.122)
         for(let j=0;j<6;j++){
@@ -498,14 +497,12 @@ export function launcher(mats){
     previous.position.copy(hammer.position);previous.quaternion.copy(hammer.quaternion);prevTime=t
   }
   const samples=new Float32Array(6),face=V()
-  function swing({tool,contact,vertical=false,riding=false,t,force=1,bob,walk,breathe,swayX,swayY,run}){
-    const heavy=tool===3,power=clamp((force-.5)/1.25)
-    const weight=heavy?1:.54
-    sledge.visible=heavy;club.visible=!heavy
+  function swing({contact,vertical=false,riding=false,t,force=1,bob,walk,breathe,swayX,swayY,run}){
+    const power=clamp((force-.5)/1.25)
     const t0=clamp(t)
     // A heavy strike takes longer to reverse and a strong stroke winds farther.
     const retract=clamp((t0-.431)/.569)
-    let phase=t0+Math.sin(pi*retract)*(heavy?-.048:.039)
+    let phase=t0+Math.sin(pi*retract)*(-.048)
     if(contact&&phase>=.39){
       // A solid strike checks the follow-through, rolls the wrist back and
       // brings the grip towards the viewer before the arms recover.
@@ -516,9 +513,9 @@ export function launcher(mats){
     const recover=smooth(phase,.43,.569)*(1-smooth(phase,.62,.9))
     const aimLock=smooth(phase,.304,.39)*(1-smooth(phase,.431,.535))
     const ready=1-smooth(phase,.001,.217)+smooth(phase,.785,1)
-    const stress=(power-.4)*.18+(heavy?.014:-.077)
+    const stress=(power-.4)*.18+.014
     const pulse=Math.max(0,phase-.431)
-    const ring=(contact?1:.13)*weight*(.62+.52*power)*Math.exp(-16*pulse)*Math.sin(78*pulse)*(1-retract)
+    const ring=(contact?1:.13)*(.62+.52*power)*Math.exp(-16*pulse)*Math.sin(78*pulse)*(1-retract)
     const size=(riding?.712:1)*clamp(.26+.462*camera.aspect,.482,1)
     const {position,rotation}=hammer
     hammer.scale.setScalar(size)
@@ -538,7 +535,7 @@ export function launcher(mats){
     z-=.043*ring
     if(contact){
       const age=contact.age,g=contact.amp,delay=Math.max(0,age-contact.stop*.74)
-      const snap=Math.sin(Math.min(pi,delay*(heavy?17:25)))*Math.exp(-delay*5)*g
+      const snap=Math.sin(Math.min(pi,delay*17))*Math.exp(-delay*5)*g
       const shock=Math.sin(age*139)*Math.exp(-age*29)*g
       z+=.026*shock-.174*snap
       x+=vertical?.014*shock:.16*snap+.029*shock
@@ -555,15 +552,15 @@ export function launcher(mats){
     rotation.set(-pitch,-twist,roll,'ZXY')
     // Place the striking face on the crosshair, compensating for head length,
     // orientation, aspect ratio and the smaller one-handed riding grip.
-    face.set(faces[+heavy]*size*aimLock,0,0).applyQuaternion(hammer.quaternion)
+    face.set(faceDepth*size*aimLock,0,0).applyQuaternion(hammer.quaternion)
     position.set(x*ndc*Math.min(2.22,camera.aspect),y*ndc,-z).add(face)
     position.x+=ready*(swayX+.009*walk*Math.cos(.5*bob))
     position.y+=ready*(breathe+.013*walk*Math.sin(bob)-swayY-.038*run)
-    blur(heavy,t0,size)
+    blur(t0,size)
     for(const {sign,palm,sleeve,joint} of gloves){
-      sleeve.visible=palm.visible=sign>0||heavy&&!riding
+      sleeve.visible=palm.visible=sign>0||!riding
       if(!palm.visible)continue
-      const grip=sign<0?.226+.088*smooth(phase,.196,.4)*(1-smooth(phase,.6,.91)):heavy&&!riding?.476:heavy?.32:.259
+      const grip=sign<0?.226+.088*smooth(phase,.196,.4)*(1-smooth(phase,.6,.91)):!riding?.476:.32
       palm.position.y=-grip
       sleeve.position.copy(joint).add(palm.position).multiplyScalar(size)
         .applyQuaternion(hammer.quaternion).add(position)
@@ -612,14 +609,14 @@ export function launcher(mats){
   box(terminal,lamp,.076,.071,.037,.007,.007,.004)
   function pose(params){
     const {he,tool,t,zoom,kick,breathe,run,bob,walk,aspect,swayX,swayY,riding=false}=params
-    for(let i=0;i<rack.length;i++)rack[i].visible=i===(tool===3?1:tool)
+    for(let i=0;i<rack.length;i++)rack[i].visible=i===tool
     for(const {sleeve} of gloves)sleeve.visible=false
     throttle.visible=rightSleeve.visible=false
     exposure.visible=false
     if(!hammer.visible)prevTime=-1
-    terminal.visible=tool===4
+    terminal.visible=tool===3
     if(tool<0){flare.intensity=0;return 0}
-    if(tool===4){
+    if(tool===3){
       flare.intensity=0
       terminal.scale.setScalar((riding?.72:1)*(.74+.26*aspect))
       terminal.position.set(((riding?.303:.234)-.051*zoom)*aspect+swayX,-.158+.013*zoom+breathe+.011*walk*Math.sin(bob)+kick*.079-swayY,riding?-.632:-.584)
@@ -635,8 +632,8 @@ export function launcher(mats){
     }
     if(tool){
       flare.intensity=0
-      const heavy=tool===3,p=rack[heavy?1:tool]
-      if(tool===1||heavy){
+      const p=rack[tool]
+      if(tool===1){
         swing(params)
       }else{
         hookGrip.visible=!riding

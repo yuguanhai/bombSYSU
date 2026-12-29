@@ -1,6 +1,7 @@
 # Installed packages and local builds
 /node_modules/
 /index.html
+/toy/
 *.log
 .env
 .env.*

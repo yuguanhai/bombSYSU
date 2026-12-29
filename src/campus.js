@@ -80,7 +80,7 @@ export function frame(world,b){
   }
   if(id===100)return library(s,b,tiles,posts)
   if(id===40||id===41||id===72)return axis(s,b,tiles,posts)
-  if(id<13||id>=75&&id<=99)return life(s,b,tiles,posts)
+  if(id<13||b.kind==='dormitory')return life(s,b,tiles,posts)
   return academics(s,b,tiles,posts)
 }
 // Free play can leave dozens of damaged sites. Once a site has settled, save

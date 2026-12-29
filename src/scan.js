@@ -57,7 +57,7 @@ export class Survey{
     this.hot=new Set()
     this.panels=[]
     if(c.tool){
-      report=equipment[c.tool].hint
+      report=this.touch?equipment[c.tool].name+(c.tool===2?' · 射程 45 米':''):equipment[c.tool].hint
     }else if(hit){
       const p=cam.position.clone().addScaledVector(dir,hit.timeOfImpact)
       const {direct,indirect,strained}=s.forecast(p,hit.normal,c.heavy)
@@ -74,10 +74,12 @@ export class Survey{
     document.getElementById('legend').textContent='橙柱高负荷 · 红柱过载风险 · 青线为目标残高'
   }
   map(c,cam,dir,w,h){
-    const g=this.ctx,big=this.large,size=big?Math.min(h*.91,w*.86,h-(c.free?126:42)):w<680?99:158
-    if(h<440&&!big)return
-    const extra=big&&c.free?112:0
-    const x=big?w/2:w-Math.max(16,w*.0245)-size/2,y=big?(h-extra)*.5:Math.max(16,w*.0245)+(w<680?106:54)+size/2
+    const g=this.ctx,big=this.large,bounds=big?this.touchBounds:this.mini
+    if(this.touch&&(!bounds||bounds.size<1)||!this.touch&&h<440&&!big)return
+    const size=bounds?.size??(big?Math.min(h*.91,w*.86,h-(c.free?126:42)):w<680?99:158)
+    const extra=big&&c.free&&!this.touch?112:0
+    const x=bounds?.x??(big?w/2:w-Math.max(16,w*.0245)-size/2)
+    const y=bounds?.y??(big?(h-extra)*.5:Math.max(16,w*.0245)+(w<=700?150:86)+size/2)
     if(big){g.fillStyle="#061a25ad";g.fillRect(0,0,w,h)}
     const cx=big?-153:cam.position.x,cz=big?241:cam.position.z
     const k=size/(big?1760:260),pt=([x,z])=>[(x-cx)*k,(z-cz)*k]
@@ -114,7 +116,15 @@ export class Survey{
     if(big){
       g.textAlign='center';g.font='bold 12px Microsoft YaHei'
       this.links=[]
-      if(c.free){
+      if(c.free&&this.touch){
+        for(const [i,stop] of stops.slice(0,9).entries()){
+          const [a,z]=pt(stop.slice(-2))
+          g.beginPath();g.arc(a,z,10,0,Math.PI*2);g.fillStyle='#0c292c';g.fill()
+          g.strokeStyle=teal;g.lineWidth=1.3;g.stroke()
+          g.fillStyle=teal;g.fillText(String(i+1),a,z+4)
+          this.links.push({i,x:x+a,y:y+z,w:14})
+        }
+      }else if(c.free){
         for(const [i,[name,...coords]] of stops.entries()){
           let [a,z]=i<9?pt(coords.slice(-2)):[0,0]
           const l=Math.min(91,Math.max(62,size*.15-5))
@@ -147,7 +157,7 @@ export class Survey{
         g.fillText(b.name.replace('明德园11号楼 · 北餐厅','北餐厅').replace('公共教学楼E座','公共教学楼').replace('化学材料综合楼','化材楼').replace('行政会议中心B座','行政楼'),a,z+4,64)
       }
       g.fillStyle='#8aebce';g.textAlign='left'
-      g.fillText(c.free?(size<430?'东校园　/　点选传送':'东校园　/　点选地名或按对应键传送'):'东校园　/　B 收起',-size/2+14,-size/2+23)
+      if(!this.touch)g.fillText(c.free?(size<430?'东校园　/　点选传送':'东校园　/　点选地名或按对应键传送'):'东校园　/　B 收起',-size/2+14,-size/2+23)
       g.fillText('北 ↑',size/2-47,-size/2+23)
     }
     for(const b of c.targets)if(!b.pass){
@@ -170,7 +180,7 @@ export class Survey{
     document.getElementById('listen').hidden=!this.enabled
     this.canvas.hidden=false
     const w=innerWidth,h=innerHeight,g=this.ctx,canvas=this.canvas
-    const pixel=Math.min(devicePixelRatio,1.6)
+    const pixel=Math.min(devicePixelRatio,this.touch?1.3:1.6)
     if(canvas.width!==Math.round(w*pixel)||canvas.height!==Math.round(h*pixel)){
       canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel)
       g.setTransform(pixel,0,0,pixel,0,0)
@@ -256,7 +266,8 @@ export class Survey{
         const metres=Math.round(Math.hypot(b.cx-cam.position.x,b.cz-cam.position.z))
         if(b.protected&&(metres>81||b.kind==='bridge'||b.kind==='roof'))continue
         if(!project(a,b.cx,b.ground+b.height+.68,b.cz)||a.y<25||a.x<56||a.x>w-56||a.y>h-80)continue
-        if(a.x<Math.max(240,w*.24)&&a.y<268||a.x>w-212&&a.y<245)continue
+        if(this.touch?(a.y<80||a.x<182&&a.y<116||this.mini?.size&&a.x>w-128&&a.y<160):
+          a.x<Math.max(240,w*.24)&&a.y<268||a.x>w-212&&a.y<245)continue
         // A sign on a hidden building must not appear to identify the facade in front of it.
         const line=V(b.cx,b.ground+b.height+.68,b.cz).sub(cam.position),distance=line.length()
         const obstruction=s.aim(cam.position,line.normalize(),distance)

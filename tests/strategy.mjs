@@ -22,7 +22,7 @@ try{
  assert.equal((await read()).shots,0)
  await key('2');await key('Enter');await tick(32)
  assert.equal((await read()).hits,0)
- for(const k of ['2','3','4']){
+ for(const k of ['2','3']){
    await reset(0)
    await p.evaluate(()=>{
      const s=demo.sim,v={x:-60.5,y:.9,z:298.2}
@@ -55,5 +55,5 @@ try{
    assert.ok(job.heights.length&&job.heights.every(x=>x>0))
  }
  assert.deepEqual(errors,[])
- console.log('Both hammers, gravity hook, scanner, selection and linked rockets passed')
+ console.log('Sledgehammer, gravity hook, scanner, selection and linked rockets passed')
 }finally{await browser.close()}

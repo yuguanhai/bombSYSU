@@ -1,11 +1,12 @@
 import {plotBase} from './elevations.js'
 import data from '../assets/campus.json'
-export const terrain=data
+import {gezhiPlots} from './gezhi.js'
+export const terrain={...data,buildings:gezhiPlots(data.buildings)}
 const titles={40:'行政会议中心 · 连廊',10:'游泳馆',102:'计算机学院 · 兰园1号A座',103:'药学院 · 兰园1号B座',36:'兰园5号楼B座',38:'国家超级计算广州中心',14:'公教北翼楼',15:'公教西二翼楼',16:'公教西三翼楼',17:'公教南翼楼',1:'南门岗亭',3:'至善园11号楼 · 南餐厅',4:'明德园11号楼 · 北餐厅'}
 // Corrections apply before generating the static view, the structural bays,
 // the room plans and the HUD. Keep both ends of each laboratory link level.
 const labBlocks=new Set([48,49,50,60,61,62,63,64,102,103])
-export const buildings=data.buildings.map((plot,id)=>{
+export const buildings=terrain.buildings.map((plot,id)=>{
   const b={...plot,levels:id===10?2:labBlocks.has(id)?5:plot.levels}
   const xs=b.rings[0].map(p=>p[0]),zs=b.rings[0].map(p=>p[1])
   const l=Math.min(...xs),r=Math.max(...xs),u=Math.min(...zs),d=Math.max(...zs)

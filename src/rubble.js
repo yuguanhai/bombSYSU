@@ -39,6 +39,11 @@ export class Rubble{
     yield* this.resting
     yield* this.s.spoil.above
   }
+  land(o,speed){
+    if(o.sounded||o.trim||o.furniture||speed<5||!(o.bulk>.066))return
+    o.sounded=true
+    this.s.fx.sound?.structure?.('crush',o.p,o.bulk*(o.masonry?1540:2180),speed)
+  }
   coast(){
     const s=this.s
     for(const o of this.coasting){
@@ -54,6 +59,7 @@ export class Rubble{
       if(speed>.02)q.premultiply(rot.setFromAxisAngle(axis.copy(spin).multiplyScalar(1/speed),speed*dt))
       const low=p.y-reach(q,o.s)
       if(low<o.ground+.025&&v.y<=0||s.time-o.born>5.2){
+        if(low<o.ground+.025)this.land(o,-v.y)
         if(!o.on)o.ground=grade(s,p,o.block)
         const thin=o.s.y<=o.s.x&&o.s.y<=o.s.z?1:o.s.z<=o.s.x?2:0
         axis.setScalar(0).setComponent(thin,1).applyQuaternion(q)
@@ -163,6 +169,7 @@ export class Rubble{
         if(!o.trim&&v.y< -5.2&&!o.flights&&puffs>0&&p.distanceToSquared(s.player.translation())<12544){
           s.fx.groundDust?.(p,o.ground,clamp(-v.y*.062,.35,.94),o.masonry);puffs--
         }
+        if(!o.flights)this.land(o,-v.y)
         if(o.breakable&&v.y<(o.masonry?-5.1:-7.2)&&age>.123&&s.crumble(o,false))continue
         if(o.furniture&&s.rooms?.breakage.impact(o,v))continue
         if(v.y< -3.6&&o.flights<1){

@@ -57,17 +57,17 @@ try{
       rows[name]=sheet.toDataURL('image/jpeg',.91)
     }
     for(const vertical of [false,true]){
-      const params=[3,1].flatMap(tool=>[0,.19,.305,.35,.39,.495,.58,.8].map(t=>({tool,vertical,t})))
+      const params=[.5,1.75].flatMap(force=>[0,.19,.305,.35,.39,.495,.58,.8].map(t=>({tool:1,force,vertical,t})))
       draw(vertical?'vertical':'side',params)
     }
     draw('bike',[0,1,2,3].flatMap(tool=>[1,.39].map(t=>({tool,riding:true,t}))),2,566,311)
-    draw('portrait',[1,3].flatMap(tool=>[0,.19,.39,.58].map(t=>({tool,vertical:tool===3,t}))),4,242,406)
+    draw('portrait',[false,true].flatMap(vertical=>[0,.19,.39,.58].map(t=>({tool:1,vertical,t}))),4,242,406)
     let worst=0,checks=0
-    for(const aspect of [.53,1,1.778,2.39])for(const tool of [1,3])for(const vertical of [false,true])
+    for(const aspect of [.53,1,1.778,2.39])for(const tool of [1])for(const vertical of [false,true])
     for(const force of [.5,1,1.75])for(const riding of [false,true]){
       w.camera.aspect=aspect;w.camera.fov=55+Math.max(0,1-aspect)*30;w.camera.updateProjectionMatrix()
       pose({tool,t:.39,vertical,riding,force,swayX:.04,swayY:.034,run:1,bob:1.3,walk:1})
-      const p=w.scene.getObjectByName('hammer').localToWorld(new T.Vector3(tool===3?-.197:-.139,0,0)).project(w.camera)
+      const p=w.scene.getObjectByName('hammer').localToWorld(new T.Vector3(-.197,0,0)).project(w.camera)
       worst=Math.max(worst,Math.hypot(p.x,p.y))
       checks++
     }

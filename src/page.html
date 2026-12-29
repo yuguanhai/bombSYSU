@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#181b1f">
 <meta name="author" content="榆关海">
-<title>拆除现场 · 东校园</title>
+<title>我把中山大学拆了</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 :root{--accent:#ffca35;--pad:clamp(16px,2.45vw,48px);--dark:rgba(20,24,26,.78)}
@@ -132,9 +132,9 @@ kbd{font:600 12px "Segoe UI",sans-serif;min-width:23px;text-align:center;height:
 #toolHint{font-weight:600;text-shadow:0 1px 3px black}#toolHint:empty{display:none}
 #kit{margin-right:7px}
 #kit button{padding:0 9px}
-#kit button:nth-child(5){color:#ffd68c}
-body.riding #kit button:nth-child(5){grid-column:1/-1}
-@media (max-width:550px){#kit{flex-wrap:wrap}#kit button:nth-child(5){padding:0 5px}}
+#kit button:nth-child(4){color:#ffd68c}
+
+@media (max-width:550px){#kit{flex-wrap:wrap}#kit button:nth-child(4){padding:0 5px}}
 #kit button.selected{background:#ffcc49;color:#172026}
 #start{bottom:max(19%,136px)}
 #sheet .photo{aspect-ratio:2.05}
@@ -157,56 +157,13 @@ body.riding #kit button:nth-child(5){grid-column:1/-1}
 @media(max-width:850px){#jobs{grid-template-columns:repeat(2,minmax(0,1fr))}#status{width:207px}#account{font-size:10px}#credit{font-size:8px}#tools{max-width:85vw}#transport{bottom:calc(var(--pad) + 80px)}}
 @media(max-width:670px){#tools{max-width:80vw}#transport{bottom:calc(var(--pad) + 74px)}#transport kbd{display:none}#adjust{font-size:11px}#status{width:176px}#mapToggle{padding:0 6px}#sheet nav button{font-size:10px}#credit{font-size:7px}.touch #stick{bottom:29%}.touch #transport{left:auto;right:10px;bottom:32%}#tools #kit button{min-width:42px}#tools #kit{gap:3px}#sheet{padding:5px}}
 @media(max-height:540px){#transport{bottom:calc(var(--pad) + 39px)}.touch #stick{bottom:23%}.touch #transport{left:auto;right:10px;bottom:49%}#credit{font-size:7px}}
-body.mapping #ui>:not(.actions,#credit),body.mapping .actions>:not(#mapToggle){display:none}
+body.mapping #ui>:not(.actions,#credit),body.mapping .actions>:not(#mapToggle,#homeKey){display:none!important}
 body.mapping #survey{pointer-events:auto;cursor:pointer}
 body.mapping #mapToggle{background:#184940}
 #mapToggle{min-width:62px}
 #speed{align-self:center;font:700 17px/30px Consolas;background:#08181ddd;color:#8affdd;padding:0 9px;border-radius:4px}
 #downstrike{position:absolute;right:calc(8% + 87px);bottom:22%;height:52px;width:52px;border-radius:50%;background:#13222bd9}
 @media(max-width:670px){.touch #transport{bottom:39%}#speed{font-size:12px}}
-body.riding #keys{display:none}
-@media(min-width:840px){
- body.riding #tools{width:206px;bottom:var(--pad);gap:5px;display:grid;grid-template-columns:1fr 1fr}
- body.riding #kit{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;grid-column:1/-1}
- body.riding #transport{bottom:calc(var(--pad) + 139px)}
- body.riding #tools button{height:29px;padding:0 4px;gap:4px;font-size:11px}
- body.riding #tools #pair{grid-column:1/-1}
- body.riding #tools #adjust{grid-column:1/-1;justify-content:space-between}
- body.riding #tools #swap{font-size:10.5px}
- body.riding #toolHint{display:none}
-}
-body.mounted #keys{display:none}
-body.mounted #transport{align-items:center;bottom:calc(var(--pad) + 55px)}
-body.mounted #tools{bottom:var(--pad)}
-#heli,#camera{color:#ffdb97}
-#rise,#descend{color:#8dffdc;touch-action:none}
-body.mounted #kit{margin:0}
-body.mounted #kit button.selected{background:#ffcc49;color:#172026}
-body.mounted #kit button:nth-child(5).selected{background:#91f4d7}
-body.mounted #toolHint{order:2}
-@media(min-width:965px) and (min-height:530px){
- body.inCabin #tools,body.inCabin #transport{max-width:min(295px,calc((100vw - 0.55 * 100vh) / 2 - 32px))}
- body.inCabin #transport{bottom:calc(var(--pad) + 98px)}
- body.inCabin #tools button,body.inCabin #transport button{height:32px;padding:0 7px}
- body.inCabin #toolHint,body.inCabin #speed{display:none}
-}
-@media(max-width:820px){
- body.mounted #tools{max-width:calc(100vw - 112px);width:auto}
- body.mounted #transport{bottom:calc(var(--pad) + 52px)}
-}
-#transport{flex-wrap:wrap;max-width:calc(100vw - 2*var(--pad))}
-@media(max-width:680px){
- #transport{gap:4px;justify-content:flex-end}
- #transport button{font-size:11px;height:28px;padding:0 6px}
- body.touch #transport{max-width:202px}
- body.mounted #speed{width:100%;text-align:right}
- body.mounted #kit{flex-basis:auto;order:0}
- body.mounted #tools{max-width:calc(100vw - 76px)}
- body.mounted #tools button{height:29px;padding:0 6px;font-size:11px}
- body.mounted #transport{right:var(--pad);left:auto}
- body.touch.mounted #transport{bottom:calc(var(--pad) + 47px);max-width:215px}
- body.touch.mounted #trigger{bottom:calc(var(--pad) + 110px)}
-}
 .home #game,.home #survey,.home #flash,.home #vignette,.home #resume{display:none!important}
 #titleScreen{position:fixed;inset:0;overflow:hidden;background:#172331;color:#fffdf4;isolation:isolate;--sun:#ffca38;--title:min(7.7vw,14vh)}
 #titleArt,#titleScreen:before,#titleScreen:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -223,11 +180,13 @@ body.mounted #toolHint{order:2}
 .titleTag{gap:.15em;color:var(--sun);font-size:var(--title);transform:skewX(-8deg)}
 .titleTag span{font-size:.214em;letter-spacing:.18em;background:var(--sun);padding:.14em .26em .17em .48em;color:#141f24;font-weight:1000}
 .titleTag b{font:900 max(10px,.138em) 'Segoe UI',sans-serif;letter-spacing:.17em}
-#mainMenu h1{transform:skewX(-8deg);font:1000 var(--title)/1.16 'Microsoft YaHei',sans-serif;letter-spacing:.024em;margin:.1em 0 .165em -.045em;-webkit-text-stroke:.022em currentColor;white-space:nowrap;text-shadow:.04em .06em 0 #09162091}
-.titleLine{font:900 calc(var(--title) * .16)/1 'Segoe UI',sans-serif;color:var(--sun);letter-spacing:.44em;gap:.81em;transform:skewX(-8deg)}
-.titleLine i:first-child{width:2.37em;height:.8em;background:repeating-linear-gradient(-60deg,var(--sun) 0 .31em,transparent .32em .5em)}
-.titleLine i:last-child{width:9.43em;height:.15em;background:var(--sun)}
-#mainMenu nav{display:grid;gap:min(1.7vh,14px);margin:clamp(20px,7.4vh,89px) 0 min(2.5vh,24px);width:clamp(245px,27vw,520px)}
+#mainMenu .wordmark{position:relative;transform:skewX(-8deg);width:max-content;margin:.18em 0 0;font-size:var(--title)}
+#mainMenu h1{font:1000 1em/1.08 'Microsoft YaHei',sans-serif;letter-spacing:.024em;margin:0;-webkit-text-stroke:.022em currentColor;white-space:nowrap;text-shadow:.04em .06em 0 #09162091}
+#mainMenu h1 span{display:block;font-size:.69em}
+#mainMenu h1 strong{display:block;font-size:1.13em;color:var(--sun);font-weight:1000;margin-left:-.035em}
+.titleLine{position:absolute;bottom:1.35em;right:.3em;display:grid;gap:.48em;font:900 .167em/1 'Segoe UI',sans-serif;color:#fff6df;letter-spacing:.21em}
+.titleLine i{height:1.3em;background:repeating-linear-gradient(-61deg,var(--sun) 0 .57em,transparent .6em .94em)}
+#mainMenu nav{display:grid;gap:min(1.7vh,14px);margin:clamp(14px,4.8vh,68px) 0 min(2.5vh,24px);width:clamp(245px,27vw,520px)}
 #mainMenu .titleMode{background:linear-gradient(102deg,#172732ef,#253741e8);justify-content:start;padding:0 8% 0 6%;border-radius:0;gap:.71em;height:clamp(48px,8.25vh,90px);border-left:.16em solid #e2ede2b3;clip-path:polygon(0 0,100% 0,100% 75%,96% 100%,0 100%);font-size:clamp(18px,1.64vw,31px)}
 #mainMenu .titleMode svg{height:1.13em;width:1.13em}
 #mainMenu .titleMode strong{letter-spacing:.068em;white-space:nowrap;font-weight:800}
@@ -263,8 +222,8 @@ body.mounted #toolHint{order:2}
  #titleScreen:before{background:linear-gradient(0deg,#06121a 0%,#0c202bff 29%,#0c202b99 55%,transparent 77%),linear-gradient(70deg,#061420e3,transparent 59%)}
  #mainMenu nav{margin:4vh 0 2vh;width:min(100%,420px)}
  #mainMenu .titleMode{height:clamp(44px,7.1vh,68px)}
- #mainMenu .titleTools{gap:28px}
- #mainMenu{bottom:max(15%,81px)}
+ #mainMenu .titleTools{gap:14px}
+ #mainMenu{bottom:max(15%,101px)}
  .titleCredits{right:8%;bottom:max(2%,env(safe-area-inset-bottom));gap:6px}
  .author{font-size:15px}
  .mapBy{font-size:10px}
@@ -279,79 +238,290 @@ body.mounted #toolHint{order:2}
  .titleCredits{gap:5px}
  .mapBy{font-size:9px}
 }
-</style></head>
+.repo{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff7e5;padding:5px 10px;font:600 13px 'Segoe UI',sans-serif;letter-spacing:.04em;background:#071825ba;border:1px solid #d9e4ea52;border-radius:4px}
+.repo span,.repo svg,.repo:hover{color:var(--sun)}
+.repo:hover{border-color:var(--sun)}
+.titleCredits{gap:8px}
+#manual .manHeader{position:sticky;top:0;z-index:1;background:#102330;padding:8px 10px;border-left:3px solid var(--sun)}
+#manual{touch-action:pan-y}
+@media(max-width:600px),(max-height:510px){
+ .titleCredits{gap:5px}.repo{padding:3px 8px;font-size:11px}
+ .titleTools button{gap:4px;font-size:12px;white-space:nowrap}
+ .titleTools{gap:14px}
+ #manual dl{gap:0 10px}#manual dt{max-width:7em}
+ #manual .manHeader h2{font-size:17px}
+}
+@media(max-height:610px) and (max-aspect-ratio:11/10){
+ #mainMenu nav{margin:12px 0 4px;gap:7px}
+ #mainMenu .titleMode{height:41px}
+}
+@media(max-height:400px) and (min-aspect-ratio:11/10){
+ #titleScreen{--title:min(7.8vw,12.2vh)}
+ #mainMenu nav{margin-top:3.1vh}
+}
+.actions{display:grid;grid-template-columns:repeat(4,auto);gap:5px;max-width:none}
+.preferences{display:flex;grid-column:1/-1;gap:4px}
+#ui .actions button,#dock button{padding:0 9px;gap:6px;height:36px;font-size:13px;border-radius:4px;white-space:nowrap;letter-spacing:0;background:#0d1c26de}
+#ui .preferences button{height:31px;font-size:12px;flex:auto;padding:0 7px;color:#e2eef5;background:#10222cc9}
+#ui button:hover{background:#314959;border-color:#fff6d599}
+#ui button.selected,#ui button.armed{background:var(--accent);color:#121d24}
+#ui kbd{min-width:19px;height:20px;line-height:18px;padding:0 4px;font-size:11px;color:#ffda78;border-color:#ffd57868;background:#07111666}
+#ui button.selected kbd,#ui .armed kbd{color:#192933;background:transparent;border-color:#28220261}
+#ui #homeKey{border-left:3px solid var(--accent)}
+#ui #mapToggle{color:#9df9e2}
+#ui #dock{position:absolute;left:var(--pad);bottom:var(--pad);display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:calc(100% - 2 * var(--pad))}
+#ui #dock :is(#tools,#transport,#keys){position:static;max-width:100%;width:auto;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#ui #dock #keys{gap:13px;font-size:12px;background:#071420b8;padding:5px 10px;border-radius:4px;color:#e0e9ed}
+#dock #keys #toolHint{color:#fffaf0}
+#dock #kit{gap:4px;margin-right:5px}
+#ui #transport button{height:31px;font-size:12px}
+#ui #adjust button{font-size:17px}
+#ui #speed{font-size:14px}
+#ui #slow:not(.selected) #rate,#ui #slow.selected #rate:empty{display:none}
+#ui #slow.selected{color:#1b2731;background:var(--accent)}
+#ui #kit button:nth-child(4):not(.selected){color:#ffe0a0}
+#ui #notice{pointer-events:none}
+@media(min-width:701px){
+ body:not(.touch) #ui #dock kbd,body:not(.touch) #ui #boardKey kbd{display:inline-block}
+ #ui #dock{max-width:calc(100% - 235px)}
+}
+@media(max-width:1000px){
+ #ui #dock{gap:5px}
+ #ui .actions button,#ui #dock button{height:30px;gap:4px;padding:0 6px;font-size:12px}
+ #ui .preferences button{font-size:11px;height:26px}
+ #ui #dock #keys{gap:7px;font-size:11px}
+ #ui #kit{margin-right:0}
+}
+@media(max-width:800px){
+ #ui .actions{gap:3px}
+ #ui .preferences{gap:3px}
+ #ui #dock #alternate{display:none}
+ #ui #dock #tools{max-width:560px}
+}
+@media(max-width:700px){
+ :root{--pad:10px}
+ #ui .actions{grid-template-columns:repeat(2,auto)}
+ #ui .actions button{font-size:11px;padding:0 6px;height:27px}
+ #ui .actions kbd{display:none}
+ #ui .preferences{display:grid;grid-template-columns:repeat(2,auto)}
+ #ui .preferences button{font-size:10px;padding:0 4px;height:23px;gap:3px}
+ #ui #quality,#ui #full{display:flex}
+ #ui #dock #tools,#ui #dock #transport{max-width:calc(100vw - 88px);gap:4px}
+ #ui #dock button{font-size:11px;min-width:0;height:28px;padding:0 5px}
+ #ui #dock #keys{display:none}
+ #ui #kit{gap:3px;margin:0}
+ #ui #speed{font-size:11px;line-height:24px;padding:0 4px}
+ #ui #weapon{bottom:15px}
+ #ui #status{width:min(49vw,208px)}
+ #ui #dock{bottom:15px}
+ #ui #start{bottom:30%}
+}
+@media(max-height:540px){
+ #ui #dock{gap:4px;bottom:14px}
+ #ui #dock #keys,#ui #supply{display:none}
+ #ui #dock button{height:26px}
+ #ui #dock #tools{max-width:calc(100vw - 170px)}
+ #ui #notice{top:32%}
+}
+@media(max-width:550px){
+ #ui #dock #kit{flex-basis:100%;order:2}
+ #ui #dock #tools,#ui #dock #transport{max-width:calc(100vw - 74px)}
+}
+@media(max-width:700px) and (max-height:600px){
+ #ui #dock #transport{max-width:calc(100vw - 22px)}
+}
+@media(max-width:700px){
+ .touch #ui #trigger{bottom:141px}
+ .touch #ui #downstrike{bottom:158px}
+}
+body.mapping #ui .actions{display:flex}
+body.mapping #ui #touch{display:none!important}
+@media(max-width:700px) and (min-height:440px){
+ #ui #notice{left:10px;top:calc(50% - 88px);max-width:calc(100% - 135px);transform:none;padding:8px 10px;font-size:11px}
+}
+@media(max-height:440px){
+ .touch #ui #trigger{right:12px;bottom:87px;width:55px;height:55px}
+ .touch #ui #downstrike{right:12px;bottom:149px;width:45px;height:45px;font-size:12px}
+ .touch #ui #stick{width:74px;height:74px;bottom:90px}
+}
+body.mapping #ui .preferences{display:none}
+#manual .manualWrap{width:min(748px,100%)}
+body.mapping #ui #mapToggle{background:#174139}
+/* Campus selection stays inside the cover so backing out preserves the session. */
+#campuses{position:absolute;inset:0;display:grid;place-items:safe center;background:#061522bc;backdrop-filter:blur(9px);padding:var(--top,20px) var(--right,20px) var(--bottom,20px) var(--left,20px);overflow:auto;touch-action:pan-y}
+.campusPanel{width:min(880px,100%);margin:auto}
+.campusPanel header,.campusEntry{display:flex;align-items:center;justify-content:space-between}
+.campusPanel header{margin-bottom:clamp(12px,3.8vh,32px)}
+.campusPanel h2{font-size:clamp(26px,4vw,46px);line-height:1.15;margin:6px 0 0;letter-spacing:.07em;font-weight:900}
+#campusMode{display:flex;align-items:center;color:var(--sun);font-size:clamp(12px,1.5vw,16px);font-weight:700;letter-spacing:.16em}
+#campusMode:before{content:"";width:34px;height:.9em;margin-right:9px;background:repeating-linear-gradient(-61deg,var(--sun) 0 5px,transparent 5px 8px)}
+#titleScreen #campusBack{height:44px;gap:7px;background:#203643;border:1px solid #fff4;padding:0 15px;font-size:15px}
+#titleScreen #campusBack:hover{background:#304f61}
+.campusGrid{display:grid;grid-template-columns:1.28fr 1fr;gap:clamp(8px,1.5vw,16px);grid-template-rows:repeat(4,clamp(58px,9.7vh,87px))}
+#titleScreen .campusGrid button{height:100%;min-height:0;min-width:0;border:1px solid #bcd6df40;border-radius:6px}
+#titleScreen .campusGrid button:disabled{display:flex;align-items:center;justify-content:space-between;padding:0 7%;background:#142735e6;color:#a6b5c1;cursor:default;opacity:1;font-size:clamp(12px,1.3vw,15px)}
+.campusGrid strong{font-size:clamp(17px,2.1vw,24px);color:#e2eaf2;letter-spacing:.06em}
+.campusGrid button:disabled:before{content:"";width:15px;height:17px;margin-right:12px;background:currentColor;clip-path:polygon(0 38%,14% 38%,14% 20%,23% 7%,36% 0,64% 0,77% 7%,86% 20%,86% 38%,71% 38%,71% 22%,61% 13%,39% 13%,29% 22%,29% 38%,100% 38%,100% 100%,0 100%)}
+.campusGrid button:disabled strong{margin-right:auto}
+#titleScreen #campusEast{grid-row:span 4;position:relative;display:block;isolation:isolate;overflow:hidden;padding:0;text-align:left;border:2px solid var(--sun);background:#152936;box-shadow:0 10px 40px #0003}
+#campusView,#campusEast:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#campusEast:before{content:"";z-index:-1;background:linear-gradient(180deg,#07182838,transparent 38%,#06162245 53%,#081721fa)}
+#campusEast .openBadge{position:absolute;top:6%;left:6%;background:var(--sun);color:#101c26;font-size:13px;padding:4px 10px;letter-spacing:.08em;font-weight:800;transform:skew(-6deg)}
+.campusEntry{position:absolute;left:6%;right:6%;bottom:7%}
+.campusEntry small{font-size:clamp(12px,1.4vw,16px);letter-spacing:.14em;color:#fff}
+.campusEntry strong{display:block;font-size:clamp(28px,3.8vw,42px);color:white;margin-top:.13em;line-height:1.16}
+.campusEntry svg{width:clamp(38px,5vw,54px);height:clamp(38px,5vw,54px);background:var(--sun);padding:8px;color:#111d28;border-radius:50%}
+#campusEast:hover .campusEntry svg{background:#fff0ac}
+@media(max-height:470px) and (orientation:landscape){
+ .campusGrid{grid-template-rows:repeat(4,clamp(38px,calc((100dvh - var(--top,20px) - var(--bottom,20px) - 94px) / 4),62px));gap:7px}
+ .campusPanel h2{font-size:22px;margin-top:1px}
+ .campusPanel header{margin-bottom:9px}
+ .campusPanel{max-width:700px}
+}
+@media(orientation:portrait){
+ .campusPanel{max-width:530px}
+ .campusGrid{grid-template-columns:1fr;grid-template-rows:clamp(126px,30dvh,280px) repeat(4,clamp(44px,8dvh,72px));gap:clamp(7px,1.35vh,14px)}
+ #titleScreen #campusEast{grid-row:auto}
+ .campusPanel header{margin-bottom:14px}
+}
+</style><link rel="stylesheet" href="touch.css"></head>
 <body>
 <canvas id="game" tabindex="0" aria-label="第一人称拆楼游戏"></canvas>
 <div id="vignette"></div><canvas id="survey" hidden></canvas><div id="flash"></div>
 <div id="ui">
  <div id="status"><div id="section"></div><div id="stats"><svg viewBox="0 0 32 32" fill="currentColor"><path fill-rule="evenodd" d="M2 28V11h10V4h10v6l-4 5 4 4-5 4 2 5zM5 14v3h4v-3zm0 6v3h4v-3zm10-13v3h4V7zm-2 8v3h3v-3z"/><path d="M25 5l5 2-2 5-4-2zm-2 9 4-1 1 4-4 1zm2 7 4-1 2 6-6 1zm-4 4 2 2-2 2-2-2z"/></svg><span id="counter"></span><strong><span id="percent">0</span><small id="goal">%</small></strong></div><div class="track"><div id="progress"></div></div><div id="brief"></div><div id="objective"></div><div id="buildings"></div><div id="account" hidden><b id="balance"></b><span id="spent"></span><span id="bill"></span></div><div id="supply"></div></div>
  <div class="actions">
- <button id="mapToggle" title="全图 B">全图 B</button>
- <button id="boardKey" title="选择地图 (Tab)"><kbd>Tab</kbd>模式</button>
- <button id="quality" title="切换画质 (G)" aria-label="切换画质">高画质</button>
- <button id="slow" title="慢动作 (T)" aria-label="慢动作"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 5a9 9 0 1 1-2 11M3 8l-1 3m13-3-3 5-5-1"/><circle cx="12" cy="13" r="1"/></svg><span id="rate">1×</span></button>
- <button id="reset" title="重建楼房 (R)" aria-label="重建楼房"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
- <button id="sound" title="声音 (M)" aria-label="声音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path id="volume" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
- <button id="full" title="全屏 (F)" aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
+ <button id="homeKey"><kbd>Home</kbd>主菜单</button>
+ <button id="mapToggle" aria-controls="survey"><kbd>B</kbd><span id="mapLabel">地图</span></button>
+ <button id="boardKey"><kbd>Tab</kbd>任务</button>
+ <button id="guideHud" title="按键说明 ( / 或 ? )"><kbd>?</kbd>按键</button>
+ <div class="preferences">
+  <button id="quality"><kbd>G</kbd><span id="qualityName">高画质</span></button>
+  <button id="slow"><kbd>T</kbd>慢动作<span id="rate">1×</span></button>
+  <button id="reset" title="重新开始本局"><kbd>R</kbd>重建</button>
+  <button id="sound"><kbd>M</kbd><span id="soundLabel">静音</span></button>
+  <button id="full"><kbd>F</kbd>全屏</button>
+ </div>
  </div>
  <div id="aim"><svg viewBox="0 0 42 42" stroke="white" stroke-width="2.3" fill="none"><path d="M21 1v10m0 20v10M1 21h10m20 0h10"/><circle cx="21" cy="21" r="1" stroke="#ffca35"/></svg><svg id="hit" viewBox="0 0 42 42" stroke="#ffd752" stroke-width="2"><path d="M7 7l8 8m12 12 8 8M7 35l8-8m12-12 8-8"/></svg></div>
- <div id="keys"><span class="hint"><kbd>W A S D</kbd>移动</span><span class="hint extra"><kbd>Shift</kbd>疾跑</span><span class="hint extra"><kbd>空格</kbd>跳跃</span><span class="hint"><kbd>右键</kbd>瞄准</span><span class="hint"><kbd>R</kbd>重建</span><span class="hint extra"><kbd>Esc</kbd>释放鼠标</span></div>
  <div id="weapon"><div><svg id="rocket" viewBox="0 0 100 19" fill="currentColor"><path d="M0 10l17-6h19l10 3h29l9-6h10l-3 6h8v6h-8l3 5H84l-9-5H46l-10 3H17z"/><path d="M26 3v14m4-14v14m31-11v8" stroke="#393b35" stroke-width="2.8"/></svg><div id="round"><div id="reload"></div></div></div><div id="ammo">01</div><i>/</i><div id="reserve">∞</div></div>
- <div id="transport"><strong id="speed" hidden></strong><button id="ride"><kbd>X</kbd><b id="rideName">骑车</b></button><button id="callBike"><kbd>H</kbd>召回电动车</button><button id="heli" title="按 6 或 7 在空地呼叫武装直升机"><kbd>6</kbd>武装直升机</button><button id="camera" hidden><kbd>V</kbd><span id="cameraName">驾驶舱</span></button><button id="rise" title="空格上升" hidden>↑ 升</button><button id="descend" title="Shift 下降" hidden>↓ 降</button></div>
+ <div id="dock">
+ <div id="transport"><strong id="speed" hidden></strong><button id="ride"><kbd>X</kbd><b id="rideName">骑车</b></button><button id="callBike"><kbd>H</kbd>召回电动车</button><button id="heli" title="按 6 或 7 在空地呼叫武装直升机"><kbd>6</kbd>武装直升机</button><button id="camera" hidden><kbd>V</kbd><span id="cameraName">驾驶舱</span></button><button id="rise" title="空格上升" hidden><kbd>空格</kbd>上升</button><button id="descend" title="Shift 下降" hidden><kbd>Shift</kbd>下降</button></div>
  <div id="tools">
-  <div id="kit"></div><div id="adjust"><button id="less">−</button><b id="strength"></b><button id="more">+</button></div><span id="toolHint"></span>
+  <div id="kit"></div><div id="adjust"><button id="less">−</button><b id="strength"></b><button id="more">+</button></div>
   <button id="scan"><kbd>E</kbd>结构扫描</button>
   <button id="swap" title="切换弹种"><kbd>Q</kbd><span id="roundName"></span></button>
   <button id="pair"><kbd>C</kbd><span id="linkName">联动起爆</span></button>
+ </div>
+ <div id="keys"><span id="toolHint"></span><span id="alternate"></span><span class="hint"><kbd>Esc</kbd>释放鼠标</span></div>
  </div>
  <div id="listen" hidden><div id="readout"></div><div id="prediction"></div><div id="legend"></div></div>
  <div class="chip" id="start"><svg viewBox="0 0 18 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="1.5" width="15" height="21" rx="7.5"/><path d="M9 1v9H2Q2 2 9 1" fill="currentColor"/></svg><span id="prompt">点击接管视角 · 左键发射</span></div>
  <div class="chip" id="notice" hidden></div>
  <small id="credit">东校园 · <a style="pointer-events:auto;color:inherit;text-decoration:none" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors · ODbL</a></small>
- <div id="touch"><div id="stick"><div id="thumb"></div></div><button id="downstrike" hidden>下砸</button><button id="trigger" aria-label="开火"><svg viewBox="0 0 40 40" stroke="white" fill="none" stroke-width="2"><circle cx="20" cy="20" r="13"/><path d="M20 0v13m0 14v13M0 20h13m14 0h13"/><circle cx="20" cy="20" r="3" fill="white"/></svg></button></div>
+ <div id="touch">
+  <div id="stick" aria-label="移动摇杆"><div id="thumb"></div></div>
+  <button id="leap">跳跃</button>
+  <button id="focusAim" aria-pressed="false">瞄准</button>
+  <button id="downstrike" hidden>下砸</button><button id="trigger" aria-label="开火"><svg viewBox="0 0 40 40" stroke="white" fill="none" stroke-width="2"><circle cx="20" cy="20" r="13"/><path d="M20 0v13m0 14v13M0 20h13m14 0h13"/><circle cx="20" cy="20" r="3" fill="white"/></svg><span id="fireLabel">开火</span></button>
+ </div>
+ <div id="phoneMap" hidden>
+   <header><strong>东校园</strong><span id="mapTip"></span></header>
+   <div id="mapSquare"></div>
+   <div id="places"></div>
+ </div>
 </div>
-<section id="titleScreen" aria-label="拆除现场 主菜单" hidden>
+<dialog id="pocket" aria-labelledby="panelTitle">
+ <header><h2 id="panelTitle">暂停</h2><button id="returnField">继续游戏</button></header>
+ <div id="fieldMenu">
+  <div id="mainActions"></div>
+  <label id="lookLabel" for="sensitivity">转向灵敏度 <input type="range" min="50" max="180" step="5" id="sensitivity" value="100"><output id="sensitivityValue">100%</output></label>
+ </div>
+ <p id="vehicleTip"></p>
+</dialog>
+<section id="titleScreen" aria-label="我把中山大学拆了 主菜单" hidden>
  <img id="titleArt" alt="" draggable="false">
  <div id="mainMenu">
-   <div class="titleTag"><span>东校园</span><b>EAST CAMPUS</b></div>
-   <h1>拆除现场</h1>
-   <div class="titleLine"><i></i>DEMOLITION<i></i></div>
+   <div class="titleTag"><span>拆除沙盒</span><b>PHYSICS SANDBOX</b></div>
+   <div class="wordmark">
+    <h1><span>我把中山大学</span><strong>拆了</strong></h1>
+    <div class="titleLine" aria-hidden="true"><i></i>BOMB SYSU</div>
+   </div>
    <nav aria-label="选择玩法">
     <button id="returnGame" class="titleMode" hidden><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg><strong>继续现场</strong><small>返回游戏</small></button>
-    <button id="menuFree" class="titleMode"><svg viewBox="0 0 24 24"><path d="M12 12C10 9 8 7 6.1 7a5 5 0 100 10c4.2 0 7.5-10 11.8-10a5 5 0 110 10c-2 0-4-2-5.9-5z"/></svg><strong>自由模式</strong><small>无限弹药</small></button>
-    <button id="menuJobs" class="titleMode"><svg viewBox="0 0 24 24"><path d="M5 4h4m6 0h4v17H5V4M9 2h6v4H9zM9 13l2.2 2 4-4.5"/></svg><strong>任务模式</strong><small id="jobCount">0 / 6</small></button>
+    <button id="menuFree" class="titleMode" title="自由模式 (0)"><svg viewBox="0 0 24 24"><path d="M12 12C10 9 8 7 6.1 7a5 5 0 100 10c4.2 0 7.5-10 11.8-10a5 5 0 110 10c-2 0-4-2-5.9-5z"/></svg><strong>自由模式</strong><small>无限弹药</small></button>
+    <button id="menuJobs" class="titleMode" title="任务模式 (1)"><svg viewBox="0 0 24 24"><path d="M5 4h4m6 0h4v17H5V4M9 2h6v4H9zM9 13l2.2 2 4-4.5"/></svg><strong>任务模式</strong><small id="jobCount">0 / 6</small></button>
    </nav>
    <div class="titleTools">
-    <button id="guideKey"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h1m3 0h1m4 0h1m3 0h1M5 12h1m3 0h1m4 0h1m3 0h1M8 15h8"/></svg>操作指南</button>
+    <button id="menuMap" title="打开校园地图 (B)"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>地图</button>
+    <button id="guideKey"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h1m3 0h1m4 0h1m3 0h1M5 12h1m3 0h1m4 0h1m3 0h1M8 15h8"/></svg>按键说明</button>
     <button id="audioChoice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="soundOn" d="M15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/><path class="soundOff" d="M16 9l6 6m0-6-6 6"/></svg><span class="soundOn">音效开</span><span class="soundOff">音效关</span></button>
    </div>
  </div>
+ <section id="campuses" aria-labelledby="campusHeading" hidden>
+   <div class="campusPanel">
+     <header>
+       <div><span id="campusMode"></span><h2 id="campusHeading">选择校园</h2></div>
+       <button id="campusBack"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12h18"/></svg>返回</button>
+     </header>
+     <div class="campusGrid">
+       <button id="campusEast">
+         <img alt="" id="campusView">
+         <span class="openBadge">已开放</span>
+         <span class="campusEntry"><span><small>广州 · 大学城</small><strong>东校园</strong></span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+       </button>
+       <button disabled><strong>南校园</strong>暂未开放</button>
+       <button disabled><strong>北校园</strong>暂未开放</button>
+       <button disabled><strong>珠海校区</strong>暂未开放</button>
+       <button disabled><strong>深圳校区</strong>暂未开放</button>
+     </div>
+   </div>
+ </section>
  <div id="manual" hidden>
    <div class="manualWrap">
-     <div class="manHeader"><h2>操作指南</h2><button id="guideBack">返回封面</button></div>
-     <p>自由模式不限弹药，按住左键可连发。任务模式拆黄色目标，蓝色邻楼受损要赔款。</p>
-     <dl>
-       <dt>W A S D</dt><dd>移动或驾驶，Shift 奔跑，空格跳跃</dd>
-       <dt>鼠标</dt><dd>左键使用，右键瞄准，Esc 释放鼠标</dd>
-       <dt>1　Q　C</dt><dd>火箭炮　切换普通弹和高爆弹　挂弹或引爆</dd>
-       <dt>2　4</dt><dd>小锤、猛锤，左键横挥，右键下砸，滚轮调力度</dd>
-       <dt>3　5</dt><dd>引力钩、对地导弹，导弹限自由模式</dd>
-       <dt>E　B</dt><dd>结构扫描、全图，自由模式可点地名传送</dd>
-       <dt>H　X</dt><dd>召回电动车、上下车</dd>
-       <dt>6　V</dt><dd>驾驶直升机、切换视角，空格升高，Shift 下降，X 降落</dd>
-       <dt>R　T　G</dt><dd>重建现场、慢动作、切换画质</dd>
-       <dt>Tab　Home</dt><dd>选择任务、返回封面</dd>
+     <div class="manHeader"><h2>按键说明</h2><button id="guideBack">返回主菜单</button></div>
+     <p>自由模式不限弹药，按住可连发。任务模式拆黄色目标，蓝色邻楼受损要赔款。</p>
+     <dl id="touchHelp" hidden>
+       <dt>移动</dt><dd>拖左摇杆移动，推到底奔跑。点「跳跃」越过障碍。</dd>
+       <dt>瞄准</dt><dd>在空白区域滑动转向。点「瞄准」放大，再点一次退出。</dd>
+       <dt>开火</dt><dd>点底部图标换武器。按住开火键可以边滑动边射击。</dd>
+       <dt>火箭炮</dt><dd>点弹种切换普通弹和高爆弹。点「挂弹」再发射，命中后点「起爆」。</dd>
+       <dt>猛锤</dt><dd>点「横挥」或「下砸」选择动作，用 − 和 + 调整力度。</dd>
+       <dt>引力钩</dt><dd>对准 45 米内的构件，点「拉取」。</dd>
+       <dt>对地导弹</dt><dd>自由模式可用。对准楼体或地面点「召唤」，空中最多同时有三枚。</dd>
+       <dt>电动车</dt><dd>从「载具」召回或骑车。向前推加速，向后推刹车或倒车。</dd>
+       <dt>直升机</dt><dd>空地起飞，摇杆控制平移，按住升降键改变高度。在「载具」里切换视角或降落。</dd>
+       <dt>地图</dt><dd>自由模式可点地点传送。任务模式看目标位置，点左上角查看费用明细。</dd>
+       <dt>菜单</dt><dd>暂停后可调灵敏度、画质和音效，或回主菜单。重建会清空本局进度。</dd>
+     </dl>
+     <dl id="desktopHelp">
+       <dt>Home</dt><dd>返回主菜单，选择「继续现场」可回到当前游戏</dd>
+       <dt>/ 或 ?</dt><dd>打开或关闭按键说明</dd>
+       <dt>B　Tab</dt><dd>打开地图　·　选择任务。自由模式可点地图地名或按标注键传送</dd>
+       <dt>鼠标　Esc</dt><dd>左键使用，右键瞄准。Esc 释放鼠标，点击画面继续</dd>
+       <dt>1　Q　C</dt><dd>火箭炮　·　切换普通弹和高爆弹　·　挂弹或引爆</dd>
+       <dt>2　滚轮 / − +</dt><dd>猛锤　·　调整力度。左键横挥，右键下砸</dd>
+       <dt>3　4</dt><dd>引力钩，射程 45 米　·　对地导弹，仅限自由模式</dd>
+       <dt>Enter　E</dt><dd>使用武器，Shift + Enter 下砸　·　开关结构扫描</dd>
+       <dt>W A S D</dt><dd>移动或驾驶，Shift 奔跑，空格跳跃，方向键微调视角</dd>
+       <dt>H　X</dt><dd>召回电动车　·　上下车或降落离机</dd>
+       <dt>6 或 7　V</dt><dd>驾驶直升机　·　切换视角。空格上升，Shift 或左 Ctrl 下降</dd>
+       <dt>R　T　G</dt><dd>重建当前场景　·　慢动作　·　切换画质</dd>
+       <dt>M　F</dt><dd>开关音效　·　切换全屏</dd>
+       <dt>主菜单</dt><dd>0 自由模式，1 任务模式，H 查看说明。↑ ↓ 选择，回车确认</dd>
+       <dt>任务选择 / 结算</dt><dd>1 至 6 选关，0 自由模式。结算后 R 重试，N 下一关</dd>
      </dl>
    </div>
  </div>
  <div class="titleCredits">
-  <div class="author"><img src="../assets/yuguanhai.png" width="48" height="48" alt="" draggable="false">榆关海</div>
+  <div class="author"><img src="../assets/yuguanhai.png" width="48" height="48" alt="" draggable="false">榆关海制作</div>
+  <a class="repo" href="https://github.com/yuguanhai/bombSYSU" target="_blank" rel="noopener noreferrer">GitHub <span>/</span> bombSYSU <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13L13 3M4 3h9v9"/></svg></a>
   <a class="mapBy" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors · ODbL</a>
  </div>
 </section>
 <div id="sheet" hidden>
  <article id="board" hidden>
-  <header><div><small id="mapCount"></small><h2>选择模式</h2></div><div class="boardLinks"><button id="backHome">返回封面</button><button id="resume">返回现场</button></div></header>
+  <header><div><small id="mapCount"></small><h2>选择模式</h2></div><div class="boardLinks"><button id="backHome">主菜单 · Home</button><button id="resume">返回现场</button></div></header>
   <nav><button id="cityTab">任务模式　01—06</button><button id="scaleTab">自由模式　无限连发（0）</button></nav>
   <div id="jobs"></div>
   <p id="mapHelp"></p>
@@ -359,9 +529,9 @@ body.mounted #toolHint{order:2}
  <article id="results" hidden>
   <header><div><small id="jobName"></small><h2 id="verdict"></h2></div><div id="stars"></div></header>
   <div id="summary"></div><p id="advice"></p>
-  <footer><button id="jobsKey">选图</button><button id="retry">重试 R</button><button id="keep">继续拆 V</button><button id="next" class="selected">下一关 N</button></footer>
+  <footer><button id="resultHome">主菜单 Home</button><button id="jobsKey">任务 Tab</button><button id="retry">重试 R</button><button id="keep">继续拆 V</button><button id="next" class="selected">下一关 N</button></footer>
  </article>
 </div>
-<div id="load"><div></div><span id="loading">正在载入拆除现场</span></div>
+<div id="load"><div></div><span id="loading">正在载入中</span></div>
 <script>/*BUNDLE*/</script>
 </body></html>

@@ -201,13 +201,13 @@ export class Bike{
     this.parked.position.copy(pos).setY(pos.y-.9)
     this.parked.rotation.set(0,angle-.69,0)
   }
-  toggle(s,angle,notice){
+  toggle(s,angle,notice,touch=false){
     if(s.riding&&onWater(s.player.translation()))return notice('驶回岸边再下车')
     if(s.riding&&s.vaulting)return notice('越过护栏再下车')
-    if(s.riding){this.park(s,angle);notice('已停车 · X 骑行');return}
-    if(this.parked.position.distanceTo(s.player.translation())>5)return notice('走近电动车，或按 H 召回')
+    if(s.riding){this.park(s,angle);notice(touch?'已下车':'已停车 · X 骑行');return}
+    if(this.parked.position.distanceTo(s.player.translation())>5)return notice(touch?'请靠近电动车，或在载具中召回':'走近电动车，或按 H 召回')
     s.riding=true;s.wheelSpeed=0;s.drive=0;s.steer=0;this.parked.visible=false;this.bars.visible=true
-    notice('W 加速 · A D 转向 · S 刹车或倒车 · X 下车',2.3)
+    notice(touch?'上推加速 · 下拉刹车或倒车':'W 加速 · A D 转向 · S 刹车或倒车 · X 下车',2.3)
   }
   update(s,dt,forward,steer){
     const ratio=Math.abs(s.drive)/topSpeed

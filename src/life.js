@@ -358,7 +358,7 @@ function dormitory(K,A,edge){
   const {w,make,f}=A,{k,i,L,n,inside,center,major}=edge
   if(inside&&K.stair&&L>=9.5&&Math.abs(Math.cos(A.a+K.b.angle))>.95)return gallery(K,A,edge)
   const last=f===levels-1,ground=!f
-  const group=id<8?0:id<81?1:id<91?2:3
+  const group=id<8||K.b.osm===1387922834?0:id<81?1:id<91?2:3
   const trim=[0xd3aa91,0xe0c4ac,0xd7ab93,0xe0bca4][group]
   const tile=[0xf8fbff,0xfcfdff,0xfafcff,0xfffffe][group]
   const rail=[0x818a90,0x939999,0x848987,0x818d8c][group]

@@ -68,7 +68,7 @@ await play(async({p,tick,photo,key,aim})=>{
   assert(await p.evaluate(()=>demo.sim.scenery.items.filter(o=>o.work).every(o=>o.shapes.length===o.boxes.length&&o.shapes.every(c=>c.isValid()))))
   // Aim the heavy hammer from the adjacent gap at the exposed pile.
   await at(...pos(22.2,12),...target(19.78,12,.15));await tick(5)
-  await key('4');await aim(...target(19.78,12,.15));await key('Enter');await tick(96)
+  await key('2');await aim(...target(19.78,12,.15));await key('Enter');await tick(96)
   const hammered=await lookup()
   console.log('hammer',hammered)
   assert.equal(hammered.broken.pile,1)

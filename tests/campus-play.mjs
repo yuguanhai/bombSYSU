@@ -77,7 +77,7 @@ await play(async({p,tick,snap,key,aim})=>{
   const wrong=await stat()
   console.log('protected',wrong.fine,wrong.fee,wrong.result)
   assert.ok(wrong.fine>0&&wrong.fee===650)
-  for(const tool of [1,3,2]){
+  for(const tool of [1,2]){
     await reset(0);await move(-60.5,298.2)
     await aim(-61,1.8,294)
     await key(String(tool+1));assert.equal((await stat()).tool,tool)
@@ -85,7 +85,7 @@ await play(async({p,tick,snap,key,aim})=>{
     await snap('tool'+tool)
     await fire(3)
     if(tool!==2)assert.equal((await stat()).hits,0)
-    await tick(tool===3?16:8)
+    await tick(tool===1?16:8)
     await snap('toolSwing'+tool)
     await tick(28)
     const a=await stat();console.log('tool',tool,a.shots,a.hits,a.broken,a.fee)

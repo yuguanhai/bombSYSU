@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 
 await play(async({p,tick,snap,key,aim})=>{
   const energy=[]
-  for(const [tool,frames] of [['2',10],['4',15]]){
+  for(const [power,frames] of [[.5,15],[1.75,15]]){
     await p.evaluate(()=>{demo.reset(6);demo.strategy.travel(['打击',-9,92,-9,0,90.85]);demo.tick(10)})
-    await key(tool)
+    await key('2')
+    const tool='2-'+power
+    for(let j=0;j<(power<1?2:3);j++)await key(power<1?'-':'=')
     await aim(-9,0,90.85)
     const record=async()=>p.evaluate(()=>{
       const {sim:s,fx:f,cam}=demo

@@ -34,7 +34,7 @@ await play(async({p,tick,snap,key,aim})=>{
         demo.reset(6)
         c.travel(['C',...where,x,y,z]);demo.tick(5)
         if(kind==='heavy')c.action('swap')
-        if(kind==='strike')c.equip(4)
+        if(kind==='strike')c.equip(3)
         if(kind==='scan')c.action('scan')
         demo.target(x,y,z)
         const hit=s.aim(demo.cam.position,demo.cam.getWorldDirection(s.vel.clone()))

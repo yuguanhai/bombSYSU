@@ -1,0 +1,162 @@
+/* All touch controls share the same edge insets, including when iOS rotates. */
+body.touch{
+  --left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));
+  --top:max(10px,env(safe-area-inset-top));--bottom:max(16px,env(safe-area-inset-bottom));
+  --hand:clamp(102px,22vh,136px);--fire:clamp(68px,16vh,82px);
+  --hand-y:calc(var(--bottom) + clamp(80px,21vh,146px));
+  --hand-x:clamp(74px,10vw,120px);
+  --dock-width:clamp(215px,calc(100vw - var(--left) - var(--right) - 322px),360px);
+  --glass:#0b1b26dc;--edge:1px solid #c9e2ec47;
+  overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;
+}
+.touch #game,.touch button,.touch #stick{touch-action:none}
+.touch button{transition:transform .09s,background .12s}
+.touch #sheet,.touch #manual,.touch #places,.touch #pocket{touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+.touch :is(#sheet,#pocket,#manual,#places) button{touch-action:pan-y}
+.touch #sheet,.touch #manual{padding:var(--top) var(--right) var(--bottom) var(--left)}
+.touch #sheet #board header{align-items:center}
+.touch .boardLinks button,.touch #sheet nav button,.touch #results footer button,.touch #guideBack{min-height:40px}
+.touch .titleTools button{min-height:40px}
+.touch #manual{place-items:safe center}
+.touch .manualWrap{margin:auto}
+.touch #manual #touchHelp{grid-template-columns:5em auto}
+.touch #manual #touchHelp dt,.touch #manual #touchHelp dd{padding:.74em 0}
+.touch #titleScreen .titleCredits{right:max(3vw,var(--right));bottom:var(--bottom)}
+.touch #mainMenu{left:max(7vw,var(--left))}
+.touch .repo{min-height:32px}
+.touch #ui kbd,.touch #ui #keys,.touch #ui #start,.touch #ui #weapon svg,.touch #ui #weapon i,.touch #ui #reserve,.touch #ui #ammo{display:none}
+.touch #ui #status{top:var(--top);left:var(--left);width:min(42vw,184px);min-height:49px;padding:7px 10px;background:var(--glass);filter:none;border-radius:3px 10px 10px 3px}
+.touch #ui #section{display:block;margin:0 0 1px;font:700 12px/16px 'Microsoft YaHei',sans-serif;letter-spacing:.04em;white-space:nowrap}
+.touch #status #stats{font-size:12px;letter-spacing:0;gap:4px}
+.touch #stats svg,.touch #ui :is(#brief,#objective,#supply){display:none}
+.touch #ui #stats strong{font:italic 800 17px/1.1 'Segoe UI',sans-serif}
+.touch #ui #stats small{font-size:11px}
+.touch #status .track{height:4px;margin-top:5px}
+.touch.missionRun #ui #status{pointer-events:auto;cursor:pointer}
+.touch.missionRun #section::before{content:'▾ ';color:#fff}
+.touch.missionRun .details #section::before{content:'▴ '}
+.touch #ui #status:not(.details) :is(#account,#buildings){display:none}
+.touch.missionRun #ui #objective{display:block;margin-top:5px;font-size:11px;line-height:1.3}
+.touch.missionRun #ui #status.details{width:min(255px,69vw);z-index:5}
+.touch.missionRun #ui .details :is(#brief,#supply){display:block;font-size:12px}
+.touch #ui #speed{position:absolute;left:var(--left);top:calc(var(--top) + 55px);font:700 12px/26px Consolas,monospace}
+.touch.missionRun #ui #speed{top:calc(var(--top) + 112px)}
+.touch #ui .actions{position:absolute;right:var(--right);top:var(--top);display:flex;gap:6px;max-width:none;flex-wrap:nowrap}
+.touch #ui .actions button{position:relative;flex-direction:column;height:49px;min-width:44px;gap:3px;line-height:1;font-size:11px;background:var(--glass);border:var(--edge);border-radius:10px;padding:0 7px;color:#f8fcff}
+.touch #ui .actions button svg{width:19px;height:19px}
+.touch #ui .actions #mapToggle{color:#97f2df}
+.touch #ui .actions #pauseKey{color:#ffdb77}
+.touch #ui .actions #miniMap{position:absolute;top:56px;right:0;width:clamp(84px,16vw,132px);height:auto;aspect-ratio:1;background:transparent;border-radius:9px;box-shadow:0 3px 9px #0002}
+.touch #ui #notice{position:absolute;top:calc(var(--top) + 59px);left:50%;transform:translateX(-50%);font-size:12px;max-width:min(62vw,370px);width:max-content;line-height:1.4;letter-spacing:0;min-height:30px;padding:7px 12px;background:#071623dc}
+.touch #ui #listen{top:calc(50% + 22px);font-size:11px;line-height:1.55;max-width:calc(100vw - 40px);padding:5px 10px;white-space:normal;width:max-content}
+.touch #ui #legend{display:none}
+.touch #ui #credit{bottom:max(1px,env(safe-area-inset-bottom));right:var(--right);font-size:8px;line-height:12px}
+.touch #ui #credit a{pointer-events:none!important}
+.touch #ui #aim{transform:translate(-50%,-50%) scale(.78)}
+.touch #ui #dock{left:50%;bottom:var(--bottom);transform:translateX(-50%);width:var(--dock-width);display:block}
+.touch #ui #dock #tools{width:100%;max-width:none;justify-content:center;gap:5px}
+.touch #ui #dock #tools button{min-height:39px;padding:0 9px;gap:5px;font-size:12px;line-height:1.1;border-radius:10px;background:var(--glass);border:var(--edge);color:#fff}
+.touch #ui #dock #tools button svg{width:16px;height:16px}
+.touch #ui #dock #tools #kit{display:flex;flex-wrap:nowrap;order:2;flex-basis:100%;gap:3px;justify-content:center;margin:0}
+.touch #ui #dock #kit button{flex:1;max-width:98px;min-width:0;flex-direction:column;height:54px;padding:0 4px;gap:3px;font-weight:600}
+.touch #ui #dock #tools #kit svg{width:24px;height:22px}
+.touch #ui #dock #tools button:is(.selected,.armed){color:#13212a;background:linear-gradient(155deg,#ffe381,#ffb624);border-color:#ffea99;box-shadow:0 3px 10px #3d260633}
+.touch #ui #dock #tools button.armed{background:#f56537;color:white}
+.touch #ui #dock #adjust{gap:6px;border-radius:11px;padding:0;color:#ffdb70;background:#091823ed;font:700 14px 'Segoe UI',sans-serif}
+.touch #ui #dock #tools #adjust button{min-width:42px;font-size:19px}
+.touch #ui #adjust b{min-width:40px;text-align:center}
+.touch #ui #weapon{position:absolute;right:calc(var(--right) + var(--hand-x));transform:translateX(50%);bottom:calc(var(--hand-y) - var(--fire) / 2 - 9px);width:52px;z-index:1}
+.touch #ui #weapon>div:first-child{width:100%}
+.touch #round{border-radius:2px;overflow:hidden;margin:0;box-shadow:0 0 2px #0009}
+.touch #ui #stick{left:calc(var(--left) + var(--hand-x));top:auto;bottom:var(--hand-y);transform:translate(-50%,50%);width:var(--hand);height:var(--hand);background:radial-gradient(circle,#13273438 41%,#1226338c 43%,#1523317a);border:1px solid #fff9;box-shadow:0 2px 8px #0c18262b}
+.touch #stick svg{position:absolute;width:100%;height:100%;stroke-width:.65;color:#fff9}
+.touch #stick #thumb{width:42%;height:42%;border:2px solid #ffffffe0;background:#ebf7fa65;box-shadow:0 2px 9px #08182670}
+.touch #stick.running #thumb{background:#ffbf40a6;border-color:#fff4ac}
+.touch #ui #touch button{position:absolute;right:calc(var(--right) + var(--hand-x));top:auto;bottom:var(--hand-y);transform:translate(50%,50%);height:52px;width:52px;flex-direction:column;gap:2px;font-size:11px;padding:0;border:1px solid #ffffff92;background:#0b1d29aa;border-radius:50%;box-shadow:0 2px 8px #071a2445}
+.touch #ui #touch :is(#trigger,#focusAim,#leap,#rise,#descend,#downstrike) svg{width:20px;height:20px}
+.touch #ui #touch #trigger{height:var(--fire);width:var(--fire);font-size:13px;border:2px solid #ffe4a0;background:linear-gradient(145deg,#ffdf69ee,#ffa008ed);color:#182128;box-shadow:0 0 0 4px #1f1a134f,0 3px 10px #0004}
+.touch #ui #touch #trigger svg{width:41%;height:41%;stroke:currentColor;stroke-width:2.4}
+.touch #trigger svg circle:last-child{fill:currentColor}
+.touch #ui #touch #trigger.pressing{transform:translate(50%,50%) scale(.93);background:#ff9932}
+.touch #ui #touch button:is(#focusAim,#downstrike){right:calc(var(--right) + var(--hand-x) + var(--fire) + 3px);bottom:calc(var(--hand-y) + 12px)}
+.touch #ui #touch :is(#leap,#rise){bottom:calc(var(--hand-y) + var(--fire) + 5px)}
+.touch #ui #touch #descend{right:calc(var(--right) + var(--hand-x) + var(--fire) + 3px);bottom:calc(var(--hand-y) + var(--fire) + 5px)}
+.touch #ui #touch button:is(.pressing,[aria-pressed=true]){color:var(--accent);background:#1b2d39ee;border-color:var(--accent)}
+#pocket{background:linear-gradient(140deg,#132933f7,#0d1c28fa);color:white;border:1px solid #ffffff30;border-top:3px solid var(--accent);border-radius:12px;padding:18px;width:min(430px,92vw);max-height:calc(100% - var(--top) - var(--bottom));overflow:auto;box-shadow:0 8px 40px #030f1a77}
+#pocket::backdrop{background:#06131e8c}
+#pocket header{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+#pocket h2{font-size:20px;letter-spacing:1px;margin:0}
+#pocket button{font-size:14px;min-height:44px;background:#233e4c;border-radius:8px;white-space:nowrap;letter-spacing:0;padding:0 8px}
+#pocket button.selected,#pocket #returnField{background:#ffca38;color:#141c23}
+#pocket #returnField{padding:0 15px}
+#pocket #mainActions,#pocket .preferences,#pocket #transport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:none;position:static;width:100%}
+#pocket #mainActions{padding-bottom:13px;margin-bottom:13px;border-bottom:1px solid #ffffff29}
+#pocket #transport{grid-template-columns:repeat(auto-fit,minmax(99px,1fr))}
+#pocket #transport button{font-size:13px;padding:0 5px}
+#pocket #reset{color:#ffb199}
+#pocket #reset.confirm{color:white;background:#b53d24}
+#pocket #quality,#pocket #full{display:flex}
+#pocket #slow{gap:3px}
+#pocket #slow:not(.selected) #rate{display:none}
+#pocket p{font-size:13px;margin:14px 0 0;color:#c9dce3;line-height:1.6}
+#lookLabel{display:flex;font-size:13px;align-items:center;gap:12px;margin-top:12px}
+#lookLabel input{flex:1;min-width:65px;height:36px;accent-color:var(--accent);touch-action:pan-y}
+#lookLabel output{width:40px;color:#ffd372;text-align:right}
+.touch.mapping #ui #phoneMap{position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left);display:grid!important;column-gap:14px;grid-template-columns:47% 1fr;grid-template-rows:48px minmax(0,1fr)}
+.touch #phoneMap header{grid-column:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;font-size:16px}
+#mapTip{font-size:11px;color:#b2ece6}
+#mapSquare{grid-column:1;grid-row:1/3}
+#places{pointer-events:auto;overflow:auto;grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start;padding:6px 0 10px;min-height:0}
+#places button{font-size:12px;height:44px;padding:0 4px;gap:4px;background:#0d212bf5;line-height:1.25;border:1px solid #a9d8ee4d;border-radius:7px}
+#places small{font:700 10px 'Segoe UI',sans-serif;color:#ffce63}
+#places button:nth-child(-n+9) small{color:#81f8db}
+.touch.mapping #ui .actions #mapToggle{z-index:1;min-width:76px;flex-direction:row;font-size:14px;gap:6px;height:42px;background:#194940}
+.touch.mapping #ui #phoneMap.mission{grid-template:48px minmax(0,1fr)/1fr}
+.touch #phoneMap.mission header{grid-column:1}
+.touch #phoneMap.mission #mapSquare{grid-row:2}
+@media(orientation:landscape) and (max-height:480px){
+ .touch #ui .actions #miniMap{display:none}
+ .touch #ui #dock #kit button{height:47px;font-size:11px}
+ .touch #ui #dock #tools #kit svg{height:19px}
+ .touch #ui #dock #tools button{min-height:36px;padding:0 7px}
+ .touch #ui #listen{top:calc(var(--top) + 5px);max-width:calc(100% - 400px);transform:translateX(-50%);font-size:10px}
+ .touch #ui:has(#listen:not([hidden])) #notice{display:none}
+ .touch.missionRun #ui #status{width:173px}
+ .touch #ui #notice{top:calc(var(--top) + 9px);max-width:calc(100% - 390px)}
+ .touch #ui #touch button:is(#focusAim,#downstrike,#descend){right:calc(var(--right) + var(--hand-x) + var(--fire) - 6px)}
+ .touch #ui #touch :is(#rise,#leap,#descend){bottom:calc(var(--hand-y) + var(--fire) - 1px)}
+}
+@media(orientation:landscape) and (max-width:720px){
+ body.touch{--dock-width:222px}
+ .touch #ui #dock #tools button{padding:0 5px;font-size:11px}
+ .touch #ui #dock #tools #kit button{padding:0 2px}
+ .touch #ui #dock #tools>button svg{display:none}
+ .touch #ui #status{width:154px}
+ #places{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:portrait){
+ body.touch{--hand:clamp(104px,30vw,132px);--fire:clamp(71px,19vw,84px);--hand-x:clamp(60px,16vw,108px);--hand-y:calc(var(--bottom) + clamp(165px,24vh,250px));--dock-width:min(98%,380px)}
+ .touch #ui #dock{max-width:calc(100vw - var(--left) - var(--right))}
+ .touch #ui #notice{top:calc(var(--top) + 154px);max-width:85vw}
+ .touch #ui #status{max-width:calc(100vw - var(--left) - var(--right) - 150px)}
+ .touch #ui #status.details{max-width:calc(100vw - var(--left) - var(--right) - 149px)}
+ .touch #ui #status.details #buildings>div{white-space:normal;flex-wrap:wrap}
+ .touch #ui #status.details~#notice{display:none}
+ .touch.mapping #ui #phoneMap{grid-template-columns:100%;grid-template-rows:48px minmax(0,1fr) minmax(0,1.14fr)}
+ .touch #phoneMap header{grid-column:1}
+ #mapSquare{grid-column:1;grid-row:2}
+ #places{grid-column:1;grid-row:3}
+ .touch #ui #listen{max-width:77vw;top:calc(50% + 18px)}
+ .touch #mainMenu{bottom:max(16%,calc(100px + var(--bottom)))}
+}
+@media(max-width:360px){
+ #places button{font-size:11px;gap:2px}
+ #places small{font-size:9px}
+ .touch #ui .actions{gap:3px}
+ .touch #ui #section{font-size:11px;letter-spacing:0}
+ .touch #ui #status{padding-inline:6px}
+ .touch #ui #dock #tools button{padding:0 6px}
+ #pocket{padding:13px}
+ #pocket button{font-size:12px}
+ #pocket .preferences{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -1,0 +1,40 @@
+<!-- Only included in the Toy build. Ignore unavailable APIs in the web preview. -->
+<style>
+body.touch{
+  --left:max(12px,env(safe-area-inset-left),var(--toy-left,0px));
+  --right:max(12px,env(safe-area-inset-right),var(--toy-right,0px));
+  --top:max(10px,env(safe-area-inset-top),var(--toy-top,0px));
+  --bottom:max(16px,env(safe-area-inset-bottom),var(--toy-bottom,0px));
+}
+.touch #ui #credit{bottom:max(1px,calc(var(--bottom) - 14px))}
+.touch #pocket{margin-block:var(--top) var(--bottom);top:0;bottom:auto;max-height:calc(100% - var(--top) - var(--bottom))}
+@media(orientation:portrait){
+  .touch #mainMenu{bottom:calc(67px + var(--bottom))}
+  .touch .campusGrid{grid-template-rows:clamp(120px,calc(30dvh - .5 * (var(--top) + var(--bottom))),260px) repeat(4,clamp(44px,7.4dvh,72px))}
+}
+</style>
+<script defer src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',async()=>{
+  const sdk=window.toy
+  if(!sdk)return
+  function fit({safeArea}){
+    if(!safeArea)return
+    for(const edge of ['top','bottom','left','right']){
+      const size=safeArea[edge]
+      if(Number.isFinite(size))document.documentElement.style.setProperty('--toy-'+edge,Math.max(0,size)+'px')
+    }
+    window.dispatchEvent(new Event('resize'))
+  }
+  try{
+    if(await sdk.isSupport('onContainerChange')){
+      const stop=sdk.onContainerChange(fit)
+      window.addEventListener('pagehide',e=>{if(!e.persisted)stop()})
+    }else if(await sdk.isSupport('getContainerState')){
+      const sync=()=>sdk.getContainerState().then(fit).catch(()=>{})
+      sync()
+      window.addEventListener('orientationchange',sync)
+    }
+  }catch{}
+})
+</script>

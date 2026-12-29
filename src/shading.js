@@ -1,10 +1,10 @@
 import * as T from 'three'
 
 // Short-range contact shading from the depth buffer. Keep the gun and HUD out of this pass.
-export function contactShading(renderer,cam){
+export function contactShading(renderer,cam,samples=4){
   if(!renderer.extensions.has('EXT_color_buffer_float'))return null
   const buffer=new T.WebGLRenderTarget(1,1,{
-    type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),samples:4
+    type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),samples
   })
   const screen=new T.Scene(),orthographic=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const resolution=new T.Vector2(),projection=new T.Vector2(),blast=new T.Vector4()

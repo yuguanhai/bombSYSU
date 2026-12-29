@@ -6,7 +6,7 @@ export class Contract{
   constructor(sim){
     this.sim=sim;this.spec=sim.level;this.id=this.spec.id
     this.free=!!this.spec.free;this.city=!this.free
-    this.tool=0;this.heavy=false;this.strength=[0,100,0,100]
+    this.tool=0;this.heavy=false;this.strength=[0,100,0,0]
     this.result=null;this.settling=false;this.plots=sim.plots
     this.targets=this.spec.targets.map(id=>this.plots[id])
     this.neighbors=this.plots.filter(b=>b.protected)
@@ -18,11 +18,11 @@ export class Contract{
   get price(){return this.free?0:this.heavy?650:180}
   get force(){return (this.strength[this.tool]||100)/100}
   shoot(eye,dir,muzzle){
-    if(!this.canShoot||this.tool===4&&!this.free||this.sim.vehicle&&this.tool!==0&&this.tool!==4)return false
+    if(!this.canShoot||this.tool===3&&!this.free||this.sim.vehicle&&this.tool!==0&&this.tool!==3)return false
     this.feedback=''
     const origin=this.sim.vehicle?this.sim.player.translation():eye
     if(this.sim.permitted&&!this.sim.permitted(origin)){this.feedback='已离开作业区 · 这里禁止开火';return true}
-    if(this.tool===4){
+    if(this.tool===3){
       this.feedback=this.sim.callStrike(eye,dir)
       return true
     }

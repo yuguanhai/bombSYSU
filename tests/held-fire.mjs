@@ -30,7 +30,7 @@ await play(async({p,tick,key,aim})=>{
     console.log(mode,a.shots,'held shots + 2 clicks, release and clearance OK')
   }
   await reset(6)
-  await key('5');await aim(-9,14,-19)
+  await key('4');await aim(-9,14,-19)
   await p.keyboard.down('Enter');await tick(5)
   assert.equal((await read()).marked,3)
   await p.keyboard.up('Enter')

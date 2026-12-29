@@ -146,6 +146,7 @@ export class Collapse{
         item.shear*=.62
       }
     }
+    s.fx.sound?.structure?.('slip',center,mass)
     if(s.time-s.lastFall>.17){s.fx.collapse(center);s.lastFall=s.time}
     this.merged+=members.length;this.peak=Math.max(this.peak,members.length)
     this.size+=members.length
@@ -183,6 +184,8 @@ export class Collapse{
     s.batch.erase(o);o.state='gone';this.size--
     if(o.kind==='window'){brokenWindow(s,o);if(this.glass-->0)s.fx.glass(o.p,o.q);return}
     const speed=item.speed||g.v,struck=contact&&speed>3
+    if(struck)s.fx.sound?.structure?.('crush',o.p,o.weight,speed)
+    else if(item.plate||o.kind==='post')s.fx.sound?.structure?.('crack',o.p,o.weight)
     if(contact){
       o.landed=true
       g.crush=Math.min(g.crush,g.age)

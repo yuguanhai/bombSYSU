@@ -112,7 +112,7 @@ export class Simulation{
   }
   retire(o){
     const {p,q,s,parts,block,plate}=o
-    const shell={p:p.clone(),q:q.clone(),s,parts,block,plate,bulk:o.bulk,kind:'chunk',breakable:o.breakable,masonry:o.masonry}
+    const shell={p:p.clone(),q:q.clone(),s,parts,block,plate,sounded:o.sounded,bulk:o.bulk,kind:'chunk',breakable:o.breakable,masonry:o.masonry}
     const v=V().copy(o.body.linvel()),spin=V().copy(o.body.angvel())
     o.parts=[];this.remove(o)
     if(shell.p.y<this.fx.groundAt(shell.p.x,shell.p.z)+.87&&v.lengthSq()<1.3)this.rubble.keep(shell)
@@ -140,6 +140,7 @@ export class Simulation{
   fracture(o,origin,power){
     const {s,kind,p,q}=o,vel=V().copy(o.body.linvel())
     if(breakSpan(o)){
+      this.fx.sound?.structure?.('crack',p,o.weight)
       this.remove(o)
       splitSurface(this,o,origin,power,o.tug||vel)
       if(this.time-this.lastFall>.135){
@@ -308,7 +309,10 @@ export class Simulation{
       for(const post of gravityLoads(b.pieces)){
         const ratio=post.stress=post.load/capacity(post)
         if(ratio<1||post.releaseAt){post.strainUntil=0;continue}
-        if(!post.strainUntil)post.strainUntil=this.time+clamp(2.35/ratio,.85,1.94)
+        if(!post.strainUntil){
+          post.strainUntil=this.time+clamp(2.35/ratio,.85,1.94)
+          this.fx.sound?.structure?.('strain',post.p,post.weight,ratio)
+        }
         if(this.time>=post.strainUntil&&work<24){
           this.overloads++;work++
           this.thud(post,post.p,5.5)
@@ -653,7 +657,10 @@ export class Simulation{
           o.shed=true
           if(this.batch.shed(o))this.fx.bitsAt(o.p,8,.61,.4)
         }
-        if(impulse>3400)this.thud(o,o.p,speed)
+        if(impulse>3400){
+          if(o.kind==='chunk')this.rubble.land(o,speed)
+          this.thud(o,o.p,speed)
+        }
         if(o.breakable&&speed>6.8&&impulse>o.weight*2.65&&this.crumble(o,true))continue
         if(o.kind!=='chunk'&&o.kind!=='jamb'&&speed>6.5&&impulse>o.weight*4.8){
           this.fracture(o,o.p.clone().add(V(.1,-.16,.15)),.17)

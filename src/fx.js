@@ -121,6 +121,7 @@ export class Effects {
   }
   reset(){
     this.beam.visible=false;this.beamLife=0;this.punch=0;this.knock=null
+    this.sound.clearStructure()
     this.sky.reset();this.fires.reset()
     this.volume.reset();this.second.reset();this.shock=5;this.cloud.reset();this.fire.reset()
     for(const mesh of this.flying)this.scene.remove(mesh)
@@ -133,18 +134,18 @@ export class Effects {
     if(id!==2){
       this.knock=null
       if(!hit)return
-      const heavy=id===3,glass=material==='glass',metal=material==='metal',wood=material==='wood'
+      const glass=material==='glass',metal=material==='metal',wood=material==='wood'
       const hard=glass?.49:wood?.79:metal?1.04:1
-      const amp=(heavy?1.34:.76)*hard*Math.sqrt(force)
-      this.knock={age:0,fresh:true,amp,material,stop:clamp((heavy?.069:.038)*hard*Math.sqrt(force),.018,.089)}
-      this.sound.hammer(material,heavy,force)
+      const amp=1.34*hard*Math.sqrt(force)
+      this.knock={age:0,fresh:true,amp,material,stop:clamp(.069*hard*Math.sqrt(force),.018,.089)}
+      this.sound.hammer(material,force)
       // A fast cone of shards follows the surface normal, with grit and
       // shorter hot streaks at the steel face. No impact response on a miss.
       const n=V().copy(normal||up).normalize(),point=p.clone().addScaledVector(n,.034)
-      this.bitsAt(point,Math.round((heavy?59:29)*force),heavy?.86:.59,.78*amp,glass,false,n)
+      this.bitsAt(point,Math.round(59*force),.86,.78*amp,glass,false,n)
       if(!wood&&!glass)this.bitsAt(point,Math.round((metal?38:11)*amp),.46,.85*amp,false,true,n)
       if(!glass){
-        for(let j=0;j<(heavy?9:5);j++){
+        for(let j=0;j<9;j++){
           const dir=V(rnd(-1,1),rnd(-.37,1.1),rnd(-1,1)).addScaledVector(n,.76).normalize()
           this.cloud.add(point,dir.multiplyScalar(rnd(1.3,6.8)*amp),wood?0xb68455:0xcbbda6,.1,rnd(.68,1.73)*amp,rnd(.23,.68),rnd(.44,.8))
         }
@@ -197,7 +198,7 @@ export class Effects {
       this.bits.push({p:p.clone(),v,s,t:0,life:spark?rnd(.21,.99):rnd(1.62,4.28),col:new T.Color(col),spark,glass,floor,check:i%9,
         size:spark?V(.016,rnd(.074,.36),.016):V(s,s*rnd(.62,1.6),glass?.014:s*.72),q:Q(rnd(),rnd(),rnd()),spin:V(rnd(-9,9),rnd(-9,9),rnd(-9,9))})
     }
-    const budget=this.busy?870:1400
+    const budget=this.compact?(this.busy?510:860):(this.busy?870:1400)
     if(this.bits.length>budget)this.bits.splice(0,this.bits.length-budget)
   }
   glass(p,q){
@@ -254,7 +255,6 @@ export class Effects {
     const distance=this.eye.distanceTo(p)
     if(distance>145)return
     this.dust(p,5,5,.79)
-    this.sound.fall(.29*clamp(21/(distance+3)))
   }
   impact(p,power=.65){
     const distance=this.eye.distanceTo(p)
@@ -265,6 +265,7 @@ export class Effects {
     this.shake=Math.max(this.shake,.0052*gain)
   }
   tick(dt,eye){
+    this.sound.mixStructure()
     this.sky.tick(dt)
     if(this.beam.visible){
       this.beamLife-=dt;this.beam.visible=this.beamLife>0
@@ -275,7 +276,7 @@ export class Effects {
       else if((this.knock.age+=dt)>.43)this.knock=null
     }
     this.punch*=Math.exp(-dt*20)
-    this.eye.copy(eye);this.volume.tick(dt,eye,this.busy);this.second.tick(dt,eye,this.busy);this.shock+=dt
+    this.eye.copy(eye);this.volume.tick(dt,eye,this.busy,this.compact);this.second.tick(dt,eye,this.busy,this.compact);this.shock+=dt
     this.shake*=Math.exp(-dt*8);this.flash*=Math.exp(-dt*15);this.mark=Math.max(0,this.mark-dt)
     this.light.intensity*=Math.exp(-dt*7.8)
     if(this.light.intensity<.15)this.light.intensity=0

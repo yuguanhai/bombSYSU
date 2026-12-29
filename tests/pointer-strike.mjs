@@ -6,7 +6,7 @@ await play(async({p,tick,key,aim})=>{
   await p.mouse.click(640,360);await tick(3)
   for(const [mode,k] of [['foot',''],['heli','6']]){
      if(k)await key(k)
-     await key('5');await aim(-9,14,-19)
+     await key('4');await aim(-9,14,-19)
      const [start]=await read()
      await p.mouse.down();await tick(3);await p.mouse.up();await tick(3)
      const after=await read();console.log(mode,start,after)

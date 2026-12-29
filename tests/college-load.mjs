@@ -22,9 +22,9 @@ await play(async({p,tick,key,aim,errors})=>{
   let peak=0,total=0
   for(const [stage,x,z,tx,tz,n] of [['corner',168,-477,152,-494,88],['south',94,-441,95,-471,100],['east',178,-508,149,-508,80],['north',112,-555,112,-525,94],['inside',115,-483,115,-515,58]]){
    await p.evaluate(([x,z,tx,tz])=>{demo.strategy.travel(['测试',x,z,tx,8,tz]);demo.tick(2)},[x,z,tx,tz])
-   if(stage==='south')await key('5')
+   if(stage==='south')await key('4')
    if(stage==='east'){await key('1');if(!await p.evaluate(()=>demo.strategy.contract.heavy))await key('q')}
-   if(stage==='north')await key('5')
+   if(stage==='north')await key('4')
    if(stage==='inside')await key('1')
    await aim(tx,8,tz)
    await p.keyboard.down('Enter')

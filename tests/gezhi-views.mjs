@@ -1,0 +1,30 @@
+import {play} from './browser.mjs'
+const prefix=process.argv[2]||'new'
+await play(async({p,photo})=>{
+ const c=Math.cos(-.75),s=Math.sin(-.75)
+ const pos=(u,y,v)=>[u*c-v*s,y,u*s+v*c]
+ const take=(name,u,y,v,x,h,z)=>photo(prefix+'-'+name,...pos(u,y,v),...pos(x,h,z))
+ const at=async(x,z)=>p.evaluate(([x,,z])=>{
+   demo.strategy.travel(['格致园',x,z,x+1,7,z+1])
+   demo.tick(5)
+   console.log(demo.state)
+   return demo.sim.plots.filter(b=>b.name.includes('格致园')).map(b=>[b.name,b.levels,b.h,b.pieces.length])
+ },pos(x,0,z))
+ console.log(await at(-725,179))
+ await take('teachers',-708,55,152,-721,13,211)
+ await take('teachers2',-786,55,152,-797,13,211)
+ await take('first',-703,59,143,-723,17,212)
+ await take('both',-723,70,112,-752,17,209)
+ await take('panorama',-714,96,68,-750,18,260)
+ console.log(await at(-742,243))
+ await take('back',-727,56,195,-750,15,276)
+ await take('wide',-724,66,171,-748,23,273)
+ await take('roof',-747,140,65,-750,17,252)
+ await take('above',-751,100,282,-751,3,300)
+ await take('entry',-750.6,3,245,-750.6,9,325)
+ await take('corridor',-744,1.75,298,-827,5.5,298)
+ await take('fromyard',-747,46,387,-751,7,304)
+ await take('flats',-712,51,153,-724,23,212)
+ await take('west',-872,48,235,-746,17,230)
+ await take('eye',-752,1.68,235,-718,15,263)
+},{width:1440,height:810})
