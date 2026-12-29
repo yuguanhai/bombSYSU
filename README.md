@@ -65,7 +65,7 @@
 <details>
 <summary>离线游玩与本地构建</summary>
 
-电脑上下载 [index.html](https://github.com/yuguanhai/bombSYSU/raw/refs/heads/gh-pages/index.html)，用支持 WebGL 2 的 Chrome 或 Edge 打开。模型、贴图、音效和物理引擎都包含在文件里。
+电脑上下载 [index.html](https://github.com/yuguanhai/bombSYSU/raw/refs/heads/gh-pages/index.html)，用支持 WebGL 2 的 Chrome 或 Edge 打开。如果浏览器直接显示源码，右键下载链接，选择「链接另存为」，保留 `.html` 后缀。模型、贴图、音效和物理引擎都包含在文件里。
 
 从源码构建需要 Node.js 22 和 npm。
 
@@ -77,6 +77,8 @@ npm run build
 生成的 `index.html` 位于项目根目录。电脑和手机接入同一个 Wi-Fi 后，双击 Windows 下的 `手机试玩.cmd` 或运行 `npm run phone`，按提示在手机浏览器打开临时地址。关闭窗口即停止分享。
 
 `npm test` 检查启动、地图和离线流程，`npm run check:phone` 检查多点触控与横竖屏。浏览器测试需要本机安装 Chrome。
+
+B 站 Toy 使用独立构建。`npm run build:toy` 在 `toy/game/` 生成入口、脚本和贴图，`npm run check:toy` 会检查移动端安全区和网页预览。打包时把该目录中的 `index.html`、`game.js` 和 `assets/` 放在 ZIP 根目录。
 
 </details>
 

@@ -14,10 +14,10 @@ const price=n=>'¥'+n.toLocaleString('zh-CN')
 const storageKey='campus.score.v1'
 const label=m=>'任务 '+num(m)
 export class Strategy{
-  constructor(sim,notice,restart,pause){
+  constructor(sim,notice,restart,pause,mobile){
     this.sim=sim;this.notice=notice;this.restart=restart;this.pause=pause
     this.survey=new Survey()
-    this.mobile=matchMedia('(pointer:coarse)').matches
+    this.mobile=mobile
     this.best={}
     try{this.best=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
     for(const [id,cmd] of Object.entries({boardKey:'menu',jobsKey:'menu',resume:'menu',retry:'retry',next:'next',keep:'keep',scan:'scan',swap:'swap',pair:'pair'})){

@@ -20,7 +20,7 @@ import {roomLayout} from './furnish.js'
 import {Motorpool} from './motorpool.js'
 import {Bike} from './bike.js'
 import {equipment,hammer} from './equipment.js'
-const mobile=matchMedia('(pointer:coarse)').matches
+const mobile=matchMedia('(pointer:coarse)').matches||document.documentElement.hasAttribute('data-touch-preview')
 const testing=new URLSearchParams(location.search).has('test')
 async function main(){
   const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance',preserveDrawingBuffer:testing})
@@ -61,7 +61,7 @@ async function main(){
   const strategy=new Strategy(sim,notice,reset,()=>{
     releaseControls()
     if(document.pointerLockElement)document.exitPointerLock()
-  })
+  },mobile)
   strategy.switchFlightTool=tool=>{
     activeTool=tool
     fireHeld=overhand=false

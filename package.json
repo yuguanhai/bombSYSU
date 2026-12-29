@@ -12,7 +12,7 @@
     "endurance": "node build.mjs && node tests/return.mjs && node tests/soak.mjs && node tests/live-load.mjs",
     "build": "node build.mjs",
     "build:toy": "node build.mjs --toy",
-    "check:toy": "node build.mjs --toy && node tests/toy.mjs",
+    "check:toy": "node build.mjs --toy && node tests/toy.mjs && node tests/toy.mjs --web",
     "letters": "node tests/letters.mjs",
     "stress": "node tests/course.mjs opening && node tests/course.mjs final 1 2 3 4 5 6",
     "site": "node build.mjs && node tests/relief.mjs && node tests/works-audit.mjs && node tests/works-ground.mjs && node tests/works-play.mjs",
